@@ -111,6 +111,7 @@ body.play h1{font-size:22px}
 .fb .tr{color:var(--mute);font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:16px}
 .keys{font-size:13px;color:var(--mute)}
+.ttsNote{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--card);font-size:14px;line-height:1.45;text-align:center;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}
 .pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-family:Jua;font-size:30px;color:#ff7a00;pointer-events:none;animation:up .9s ease-out forwards;white-space:nowrap;text-shadow:0 2px 0 var(--card)}
 /* preview */
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:14px 0 18px}
@@ -263,10 +264,33 @@ function tone(fs,dur,type){
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;
     fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||"triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+i*dur);g.gain.exponentialRampToValueAtTime(.18,t0+i*dur+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+(i+1)*dur);o.connect(g).connect(AC.destination);o.start(t0+i*dur);o.stop(t0+(i+1)*dur+.02)})}catch(e){}
 }
-let tts=null;
+let tts=null,enVoice=null,curU=null,noteAt=0;
+function pickVoice(){
+  try{const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
+    const us=vs.filter(v=>/^en[-_]US$/i.test(v.lang)),odd=/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|grandma|grandpa|rocko/i;
+    const good=["samantha","google us english","aria","jenny","ava","allison","alex","susan","tom"];
+    enVoice=good.map(n=>us.find(v=>v.name.toLowerCase().includes(n))).find(Boolean)||us.find(v=>!odd.test(v.name))||vs.find(v=>/^en\b/i.test(v.lang)&&!odd.test(v.name))||null}catch(e){}
+}
+if(window.speechSynthesis){pickVoice();try{speechSynthesis.addEventListener("voiceschanged",pickVoice)}catch(e){try{speechSynthesis.onvoiceschanged=pickVoice}catch(e2){}}}
+function ttsNote(){
+  const now=Date.now();if(now-noteAt<4000)return;noteAt=now;
+  const d=document.createElement("div");d.className="ttsNote";d.setAttribute("role","status");
+  d.textContent="이 브라우저에서는 발음이 안 나와요. 크롬이나 사파리로 열어 주세요";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3800);
+}
 async function say(text){
   if(tts){try{await tts.speak(text,{language:"en"});return}catch(e){if(e&&e.code==="not_granted")tts=null}}
-  try{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+  if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==="undefined"){ttsNote();return}
+  try{
+    if(!enVoice)pickVoice();
+    const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.92;if(enVoice)u.voice=enVoice;
+    let started=false;curU=u;
+    u.onstart=()=>{started=true};
+    u.onerror=e=>{if(e&&(e.error==="interrupted"||e.error==="canceled"))return;if(curU===u)ttsNote()};
+    const go=()=>{try{speechSynthesis.speak(u)}catch(e){ttsNote()}};
+    if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,80)}else go();
+    setTimeout(()=>{if(!started&&curU===u&&!speechSynthesis.speaking)ttsNote()},3000);
+  }catch(e){ttsNote()}
 }
 const spkSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const spk=(t,l)=>`<button class="spk" type="button" data-say="${esc(t)}" aria-label="${esc(l||"발음 듣기")}">${spkSvg}</button>`;
