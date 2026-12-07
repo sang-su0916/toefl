@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>토플 단어 300</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Literata:opsz,wght@7..72,500;7..72,700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study game: upbeat, quick wins, never punishing
+   IDEA a board-game trail of 26 stops (20 stages, 4 bosses, review, final) crossed in two days
+   PICTURE the trail map on home; in play, the big question card with a combo flame and progress rail
+   COLOUR ultramarine field, sunshine yellow for stars and XP, leaf green hits, coral misses
+   TYPE Jua for game headings + Noto Sans KR text + Literata for English words
+   LAYOUT home: challenge header with today's goal and one big continue button, then the trail; play: one centred card column */
+:root{color-scheme:light dark;--bg:light-dark(#eef0ff,#0b0d1e);--band:light-dark(#1d2bd8,#141a5c);--card:light-dark(#ffffff,#171a30);--ink:light-dark(#14162b,#eceefe);--mute:light-dark(#5b5f7a,#a3a7c8);--line:light-dark(#dcdff3,#2a2e4c);--rule:light-dark(#eef0fb,#1d2140);--blue:light-dark(#1d2bd8,#8d98ff);--sun:#ffd23f;--ok:light-dark(#178a4a,#4fd08a);--okbg:light-dark(#e3f6ea,#123224);--no:light-dark(#e2412b,#ff7b66);--nobg:light-dark(#fde8e4,#3a1a16);--chip:light-dark(#e8eafc,#22264a);--boss:light-dark(#e2412b,#ff7b66)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(16px,4vw)}
+.g{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+.en{font-family:Literata,Georgia,serif}
+header{background:var(--band);color:#fff;padding:20px 0 24px}
+.hrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:14px 24px}
+h1{margin:0;font-size:clamp(30px,5.5vw,44px);line-height:1.05;letter-spacing:-.01em}
+.sub{margin:6px 0 0;color:#ccd1ff;font-size:14px}
+.lvl{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.12);border-radius:14px;padding:8px 14px}
+.lvl .badge{width:46px;height:46px;border-radius:50%;background:var(--sun);color:#1a1440;display:grid;place-items:center;font-size:22px;flex:none}
+.lvl b{display:block;font-size:18px}
+.lvl small{color:#ccd1ff;font-size:13px}
+.xpbar{height:6px;background:rgba(255,255,255,.2);border-radius:4px;margin-top:4px;overflow:hidden;width:150px}
+.xpbar i{display:block;height:100%;background:var(--sun)}
+.goal{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center}
+.goal p{margin:0 0 6px;font-size:15px;color:#e6e9ff}
+.goal p b{color:#fff;font-size:20px}
+.gbar{height:16px;border-radius:10px;background:rgba(255,255,255,.18);overflow:hidden;display:flex}
+.gbar i{display:block;height:100%;background:var(--sun);transition:width .4s}
+.big{border:0;border-radius:16px;min-height:60px;padding:0 26px;background:var(--sun);color:#1a1440;font-size:22px;box-shadow:0 5px 0 #c99a00}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #c99a00}
+.big small{display:block;font-family:"Noto Sans KR";font-size:12px;margin-top:-4px}
+main{padding:22px 0 40px}
+h2{font-size:24px;margin:0 0 12px;line-height:1.2}
+.day{margin-bottom:24px}
+.dayhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline;margin-bottom:10px}
+.dayhead span{color:var(--mute);font-size:14px}
+.trail{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px;position:relative}
+.node{position:relative;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:10px 12px 12px;text-align:left;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
+.node .num{font-size:19px;line-height:1.15;padding-right:18px}
+.node .lk{position:absolute;top:8px;right:9px;font-size:14px}
+body.play .goal,body.play .lvl,body.play .sub{display:none}
+body.play header{padding:12px 0}
+body.play h1{font-size:22px}
+.node .tp{font-size:13px;color:var(--mute);line-height:1.3;margin-top:4px}
+.node .st{font-size:18px;letter-spacing:2px;color:var(--line)}
+.node .st .on{color:#f2b600}
+.node.boss{border-color:var(--boss);background:color-mix(in srgb,var(--boss) 9%,var(--card))}
+.node.boss .num{color:var(--boss)}
+.node.final{border-color:#f2b600;background:color-mix(in srgb,var(--sun) 22%,var(--card))}
+.node.next{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 25%,transparent)}
+.node.next::after{content:"여기부터!";position:absolute;top:-11px;right:10px;background:var(--blue);color:light-dark(#fff,#0b0d1e);font-size:12px;border-radius:999px;padding:1px 9px;font-weight:700}
+.node.lock{opacity:.5;cursor:not-allowed}
+.node.done{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:6px 0 20px}
+.tool{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;text-align:left;min-height:64px}
+.tool b{display:block;font-size:17px}
+.tool span{font-size:13px;color:var(--mute)}
+.tool:hover,.node:not(.lock):hover{border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+/* play */
+.playtop{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.x{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px;flex:none}
+.rail{flex:1;height:16px;border-radius:10px;background:var(--chip);overflow:hidden}
+.rail i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.combo{flex:none;font-size:20px;min-width:72px;text-align:right;color:var(--mute);white-space:nowrap}
+.combo.hot{color:#ff7a00}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 30px -20px rgba(20,22,60,.5);overflow:hidden}
+.ctop{display:flex;justify-content:space-between;gap:10px;padding:10px 18px;border-bottom:2px solid var(--sun);font-size:13px;color:var(--mute)}
+.cbody{padding:22px clamp(16px,4vw,36px) 24px;background:repeating-linear-gradient(to bottom,transparent 0 35px,var(--rule) 35px 36px)}
+.ask{font-size:14px;color:var(--mute);margin:0 0 6px}
+.q{font-size:clamp(34px,7vw,54px);line-height:1.1;margin:0;overflow-wrap:anywhere}
+.q.ko{font-family:Jua,"Noto Sans KR";font-size:clamp(32px,6.5vw,48px)}
+.q.sent{font-family:Literata,Georgia,serif;font-size:clamp(20px,3.6vw,28px);line-height:1.4}
+.gap{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--blue)}
+.hint{margin:8px 0 0;color:var(--mute);font-size:15px}
+.spk{border:1px solid var(--line);background:var(--chip);border-radius:999px;width:44px;height:44px;vertical-align:middle;margin-left:8px;display:inline-grid;place-items:center;flex:none}
+.spk svg{width:20px;height:20px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;min-height:58px;font-size:17px}
+.opt:hover{border-color:var(--blue)}
+.opt .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:13px;font-weight:700;font-family:"Noto Sans KR"}
+.opt.en{font-size:19px}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--no);background:var(--nobg);animation:shake .3s}
+.type{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.type input{flex:1 1 220px;min-height:54px;border:2px solid var(--line);border-radius:12px;padding:0 14px;font-size:20px;background:var(--card)}
+.btn{min-height:48px;border:0;border-radius:12px;padding:0 20px;background:var(--blue);color:light-dark(#fff,#0b0d1e);font-weight:700;font-size:16px}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.fb{margin-top:16px;border-radius:14px;padding:12px 16px;display:none}
+.fb.on{display:block}
+.fb.good{background:var(--okbg)}
+.fb.bad{background:var(--nobg)}
+.fb h3{margin:0 0 2px;font-size:20px}
+.fb .w{font-size:22px;font-weight:700}
+.fb .meta{color:var(--mute);font-size:14px;margin-left:6px}
+.fb p{margin:4px 0 0}
+.fb .ex{font-family:Literata,Georgia,serif}
+.fb .tr{color:var(--mute);font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:16px}
+.keys{font-size:13px;color:var(--mute)}
+.pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-family:Jua;font-size:30px;color:#ff7a00;pointer-events:none;animation:up .9s ease-out forwards;white-space:nowrap;text-shadow:0 2px 0 var(--card)}
+/* preview */
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:14px 0 18px}
+.pw{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.pw b{font-size:20px}
+.pw .m{font-weight:700}
+.pw .s{font-size:13px;color:var(--mute)}
+.pw .e{font-size:13px;margin-top:3px;font-family:Literata,Georgia,serif}
+/* result */
+.res{text-align:center;padding:28px 18px}
+.stars{font-size:clamp(52px,12vw,80px);letter-spacing:8px;line-height:1;color:var(--line)}
+.stars .on{color:#f2b600;display:inline-block;animation:pop .45s backwards}
+.stars .on:nth-child(2){animation-delay:.15s}
+.stars .on:nth-child(3){animation-delay:.3s}
+.res h2{font-size:clamp(28px,5vw,38px);margin:12px 0 6px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:520px;margin:18px auto}
+.nums div{background:var(--chip);border-radius:12px;padding:10px}
+.nums b{display:block;font-size:24px;font-family:Jua}
+.nums span{font-size:13px;color:var(--mute)}
+.miss{max-width:560px;margin:10px auto;text-align:left}
+.miss li{padding:5px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.rbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.rest{max-width:560px;margin:16px auto 0;background:color-mix(in srgb,var(--sun) 25%,var(--card));border-radius:14px;padding:12px 16px;font-size:15px}
+details.all{margin-top:10px}
+details.all summary{cursor:pointer;font-weight:700;font-size:17px;padding:10px 0}
+.find{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--card);margin-bottom:10px}
+.scroll{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:var(--card);font-size:13px;color:var(--mute)}
+td.w{font-family:Literata,Georgia,serif;font-weight:700;white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.lnk{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:13px;padding:8px 0;margin-right:14px}
+.hide{display:none!important}
+.conf{position:fixed;top:-12px;width:10px;height:14px;border-radius:2px;pointer-events:none;animation:fall 2.4s linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@keyframes up{from{opacity:1;transform:translate(-50%,-30%)}to{opacity:0;transform:translate(-50%,-130%)}}
+@keyframes pop{from{transform:scale(0)}70%{transform:scale(1.25)}to{transform:scale(1)}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){.conf,.pop{display:none}.stars .on,.opt.wrong{animation:none}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.goal{grid-template-columns:minmax(0,1fr)}.big{width:100%}.keys{display:none}.trail{grid-template-columns:repeat(2,minmax(0,1fr))}.xpbar{width:110px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="hrow">
+   <div>
+    <h1 class="g">토플 단어 300 · 2일 완성</h1>
+    <p class="sub">스테이지를 하나씩 깨면 이틀 만에 300단어 끝 <span id="sync"></span></p>
+   </div>
+   <div class="lvl"><div class="badge g" id="lvN">1</div><div><b class="g" id="lvT">새싹</b><small id="lvX">0 XP</small><div class="xpbar"><i id="lvB"></i></div></div></div>
+  </div>
+  <div class="goal" id="goal">
+   <div>
+    <p id="gTxt"></p>
+    <div class="gbar"><i id="gBar"></i></div>
+    <p id="gSub" style="margin-top:6px;font-size:13px"></p>
+   </div>
+   <button class="big g" id="go" type="button"></button>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <section id="vHome">
+  <div id="days"></div>
+  <h2 class="g">더 연습하기</h2>
+  <div class="tools">
+   <button class="tool" type="button" id="tWrong"><b class="g">오답 집중 20문제</b><span id="tWrongS">틀린 단어만 모아서</span></button>
+   <button class="tool" type="button" id="tFree"><b class="g">랜덤 20문제</b><span>배운 단어 중 약한 단어 위주</span></button>
+   <button class="tool" type="button" id="tSound"><b class="g" id="tSoundB">효과음 켜짐</b><span>정답·콤보 소리</span></button>
+  </div>
+  <details class="all">
+   <summary>전체 단어장 300개</summary>
+   <input class="find" id="find" type="search" placeholder="영어 단어나 뜻으로 찾기 (예: habitat, 서식지)">
+   <div class="scroll"><table><thead><tr><th>#</th><th>단어</th><th>뜻</th><th>예문</th></tr></thead><tbody id="tbody"></tbody></table></div>
+  </details>
+  <p class="note">방법: 스테이지마다 단어 15개를 먼저 훑어보고, 퀴즈에서 단어마다 두 번(뜻 고르기 → 예문 빈칸) 맞히면 클리어예요. 틀린 단어는 금방 다시 나와요. 보스전은 앞 스테이지 단어를 섞어 복습해요. 자료: 영어 혁명 곽승범 원장 무료 자료(개인 학습용, 재업로드·판매 금지).</p>
+  <button class="lnk" id="reset" type="button">기록 모두 지우기</button>
+  <div id="confirm" class="hide" style="margin-top:8px"><span>정말 지울까요? 되돌릴 수 없어요. </span><button class="btn" id="resetYes" type="button" style="background:var(--no);color:#fff">지우기</button> <button class="btn ghost" id="resetNo" type="button">취소</button></div>
+ </section>
+
+ <section id="vPrev" class="hide">
+  <div class="playtop"><button class="x" type="button" data-home aria-label="지도로">✕</button><h2 class="g" id="pvT" style="margin:0"></h2></div>
+  <p style="margin:0;color:var(--mute)">1분만 훑어보세요. 🔊를 누르면 발음이 나와요. 완벽히 외우지 않아도 괜찮아요. 퀴즈가 외우게 해줘요.</p>
+  <div class="plist" id="pvL"></div>
+  <button class="big g" type="button" id="pvGo">퀴즈 시작!<small>약 4분</small></button>
+ </section>
+
+ <section id="vPlay" class="hide">
+  <div class="playtop"><button class="x" type="button" data-home aria-label="그만하고 지도로">✕</button><div class="rail"><i id="rail"></i></div><span class="combo g" id="combo"></span></div>
+  <div class="card" id="card">
+   <div class="ctop"><span id="cTag"></span><span id="cXp" class="g"></span></div>
+   <div class="cbody">
+    <p class="ask" id="ask"></p>
+    <div id="qwrap"></div>
+    <div id="answer"></div>
+    <div class="fb" id="fb"></div>
+    <div class="acts"><span class="keys">1~4 보기 선택 · Enter 다음</span><button class="btn" id="next" type="button">모르겠어요</button></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="vRes" class="hide">
+  <div class="card res" id="resC"></div>
+ </section>
+</main>
+<script>
+{
+const W = [{"id": 1, "w": "cell", "pos": "명사", "pr": "셀", "m": "세포", "t": "생물·생태", "ex": "Each cell contains genetic material.", "ko": "각 세포에는 유전 물질이 들어 있다."}, {"id": 2, "w": "species", "pos": "명사", "pr": "스피시즈", "m": "종", "t": "생물·생태", "ex": "The island supports several bird species.", "ko": "그 섬에는 여러 종의 새가 서식한다."}, {"id": 3, "w": "root", "pos": "명사", "pr": "루트", "m": "뿌리", "t": "생물·생태", "ex": "The root absorbs water from the soil.", "ko": "뿌리는 토양에서 물을 흡수한다."}, {"id": 4, "w": "seed", "pos": "명사", "pr": "시드", "m": "씨앗", "t": "생물·생태", "ex": "Each seed was placed in moist soil.", "ko": "각 씨앗을 촉촉한 흙에 심었다."}, {"id": 5, "w": "leaf", "pos": "명사", "pr": "리프", "m": "잎", "t": "생물·생태", "ex": "The leaf surface reflects some sunlight.", "ko": "잎의 표면은 햇빛의 일부를 반사한다."}, {"id": 6, "w": "tissue", "pos": "명사", "pr": "티슈", "m": "조직", "t": "생물·생태", "ex": "The damaged tissue gradually recovered.", "ko": "손상된 조직이 점차 회복되었다."}, {"id": 7, "w": "organ", "pos": "명사", "pr": "오어건", "m": "기관", "t": "생물·생태", "ex": "The heart is a muscular organ.", "ko": "심장은 근육으로 이루어진 기관이다."}, {"id": 8, "w": "gene", "pos": "명사", "pr": "진", "m": "유전자", "t": "생물·생태", "ex": "The researchers identified a gene linked to growth.", "ko": "연구자들은 성장과 관련된 유전자를 찾아냈다."}, {"id": 9, "w": "insect", "pos": "명사", "pr": "인섹트", "m": "곤충", "t": "생물·생태", "ex": "The insect feeds on fallen leaves.", "ko": "그 곤충은 떨어진 잎을 먹고 산다."}, {"id": 10, "w": "mammal", "pos": "명사", "pr": "매멀", "m": "포유류", "t": "생물·생태", "ex": "The whale is a marine mammal.", "ko": "고래는 바다에 사는 포유류이다."}, {"id": 11, "w": "habitat", "pos": "명사", "pr": "해버탯", "m": "서식지", "t": "생물·생태", "ex": "Road construction divided the animal's habitat.", "ko": "도로 공사가 그 동물의 서식지를 갈라놓았다."}, {"id": 12, "w": "predator", "pos": "명사", "pr": "프레더터", "m": "포식자", "t": "생물·생태", "ex": "The predator hunts mainly at night.", "ko": "그 포식자는 주로 밤에 사냥한다."}, {"id": 13, "w": "prey", "pos": "명사", "pr": "프레이", "m": "먹잇감", "t": "생물·생태", "ex": "The owl located its prey by sound.", "ko": "올빼미는 소리를 통해 먹잇감의 위치를 알아냈다."}, {"id": 14, "w": "nutrient", "pos": "명사", "pr": "누트리언트", "m": "영양소", "t": "생물·생태", "ex": "Nitrogen is an essential plant nutrient.", "ko": "질소는 식물에 꼭 필요한 영양소이다."}, {"id": 15, "w": "reproduce", "pos": "동사", "pr": "리프러두스", "m": "번식하다", "t": "생물·생태", "ex": "These plants reproduce without producing seeds.", "ko": "이 식물들은 씨앗을 만들지 않고 번식한다."}, {"id": 16, "w": "adapt", "pos": "동사", "pr": "어댑트", "m": "적응하다", "t": "생물·생태", "ex": "Some birds adapt quickly to urban environments.", "ko": "일부 새들은 도시 환경에 빠르게 적응한다."}, {"id": 17, "w": "inherit", "pos": "동사", "pr": "인헤릿", "m": "물려받다", "t": "생물·생태", "ex": "Offspring inherit genes from their parents.", "ko": "자손은 부모에게서 유전자를 물려받는다."}, {"id": 18, "w": "organism", "pos": "명사", "pr": "오어거니즘", "m": "생물체", "t": "생물·생태", "ex": "The organism survives in extremely salty water.", "ko": "그 생물체는 염도가 매우 높은 물에서 살아남는다."}, {"id": 19, "w": "evolution", "pos": "명사", "pr": "에벌루션", "m": "진화", "t": "생물·생태", "ex": "The lecture explored the evolution of flight.", "ko": "그 강의는 비행 능력의 진화를 다루었다."}, {"id": 20, "w": "extinction", "pos": "명사", "pr": "익스팅크션", "m": "멸종", "t": "생물·생태", "ex": "Habitat loss increases the risk of extinction.", "ko": "서식지 소실은 멸종 위험을 높인다."}, {"id": 21, "w": "pollination", "pos": "명사", "pr": "팔러네이션", "m": "수분", "t": "생물·생태", "ex": "Bees play an important role in pollination.", "ko": "벌은 수분에서 중요한 역할을 한다."}, {"id": 22, "w": "germination", "pos": "명사", "pr": "저어머네이션", "m": "발아", "t": "생물·생태", "ex": "Low temperatures delayed seed germination.", "ko": "낮은 온도가 씨앗의 발아를 늦추었다."}, {"id": 23, "w": "photosynthesis", "pos": "명사", "pr": "포토신서시스", "m": "광합성", "t": "생물·생태", "ex": "Plants use sunlight for photosynthesis.", "ko": "식물은 광합성에 햇빛을 이용한다."}, {"id": 24, "w": "metabolism", "pos": "명사", "pr": "머태벌리즘", "m": "물질대사", "t": "생물·생태", "ex": "Temperature can affect an animal's metabolism.", "ko": "온도는 동물의 물질대사에 영향을 줄 수 있다."}, {"id": 25, "w": "mutation", "pos": "명사", "pr": "뮤테이션", "m": "돌연변이", "t": "생물·생태", "ex": "The mutation altered the flower's color.", "ko": "그 돌연변이는 꽃의 색을 바꾸었다."}, {"id": 26, "w": "symbiosis", "pos": "명사", "pr": "심비오시스", "m": "공생", "t": "생물·생태", "ex": "The study examined symbiosis between fungi and plants.", "ko": "그 연구는 균류와 식물 사이의 공생을 조사했다."}, {"id": 27, "w": "biodiversity", "pos": "명사", "pr": "바이오다이버서티", "m": "생물 다양성", "t": "생물·생태", "ex": "The survey measured biodiversity in small ponds.", "ko": "그 조사는 작은 연못들의 생물 다양성을 측정했다."}, {"id": 28, "w": "hereditary", "pos": "형용사", "pr": "허레더테리", "m": "유전성의", "t": "생물·생태", "ex": "The disease has a hereditary component.", "ko": "그 질병에는 유전적 요인이 있다."}, {"id": 29, "w": "nocturnal", "pos": "형용사", "pr": "낙터어널", "m": "야행성의", "t": "생물·생태", "ex": "Nocturnal animals were recorded with special cameras.", "ko": "야행성 동물들을 특수 카메라로 촬영했다."}, {"id": 30, "w": "vertebrate", "pos": "명사", "pr": "버어터브럿", "m": "척추동물", "t": "생물·생태", "ex": "A frog is a vertebrate with an internal skeleton.", "ko": "개구리는 몸속 골격이 있는 척추동물이다."}, {"id": 31, "w": "climate", "pos": "명사", "pr": "클라이멋", "m": "기후", "t": "환경·기후", "ex": "The region has a dry climate.", "ko": "그 지역은 기후가 건조하다."}, {"id": 32, "w": "waste", "pos": "명사", "pr": "웨이스트", "m": "폐기물", "t": "환경·기후", "ex": "The factory reduced its industrial waste.", "ko": "그 공장은 산업 폐기물을 줄였다."}, {"id": 33, "w": "fuel", "pos": "명사", "pr": "퓨얼", "m": "연료", "t": "환경·기후", "ex": "The new engine uses less fuel.", "ko": "새 엔진은 연료를 더 적게 쓴다."}, {"id": 34, "w": "flood", "pos": "명사", "pr": "플러드", "m": "홍수", "t": "환경·기후", "ex": "The flood covered nearby farmland.", "ko": "홍수가 인근 농경지를 덮쳤다."}, {"id": 35, "w": "drought", "pos": "명사", "pr": "드라우트", "m": "가뭄", "t": "환경·기후", "ex": "The drought reduced crop yields.", "ko": "가뭄이 작물 수확량을 줄였다."}, {"id": 36, "w": "pollution", "pos": "명사", "pr": "펄루션", "m": "오염", "t": "환경·기후", "ex": "Air pollution declined after the policy change.", "ko": "정책 변경 후 대기 오염이 줄었다."}, {"id": 37, "w": "recycle", "pos": "동사", "pr": "리사이컬", "m": "재활용하다", "t": "환경·기후", "ex": "The facility can recycle several types of plastic.", "ko": "그 시설은 여러 종류의 플라스틱을 재활용할 수 있다."}, {"id": 38, "w": "resource", "pos": "명사", "pr": "리소어스", "m": "자원", "t": "환경·기후", "ex": "Fresh water is a limited resource.", "ko": "담수는 한정된 자원이다."}, {"id": 39, "w": "conserve", "pos": "동사", "pr": "컨서어브", "m": "보존하다", "t": "환경·기후", "ex": "The program aims to conserve local wetlands.", "ko": "그 사업은 지역 습지를 보존하는 것을 목표로 한다."}, {"id": 40, "w": "renewable", "pos": "형용사", "pr": "리누어벌", "m": "재생 가능한", "t": "환경·기후", "ex": "The city invested in renewable energy.", "ko": "그 도시는 재생 가능 에너지에 투자했다."}, {"id": 41, "w": "emission", "pos": "명사", "pr": "이미션", "m": "배출", "t": "환경·기후", "ex": "The device limits the emission of harmful gases.", "ko": "그 장치는 유해 가스 배출을 제한한다."}, {"id": 42, "w": "carbon", "pos": "명사", "pr": "카아번", "m": "탄소", "t": "환경·기후", "ex": "Trees store carbon in their wood.", "ko": "나무는 목질부에 탄소를 저장한다."}, {"id": 43, "w": "atmosphere", "pos": "명사", "pr": "애트머스피어", "m": "대기", "t": "환경·기후", "ex": "Dust particles entered the atmosphere.", "ko": "먼지 입자가 대기로 들어갔다."}, {"id": 44, "w": "wetland", "pos": "명사", "pr": "웻랜드", "m": "습지", "t": "환경·기후", "ex": "The wetland provides shelter for young fish.", "ko": "그 습지는 어린 물고기에게 은신처를 제공한다."}, {"id": 45, "w": "erosion", "pos": "명사", "pr": "이로전", "m": "침식", "t": "환경·기후", "ex": "Tree roots help prevent soil erosion.", "ko": "나무뿌리는 토양 침식을 막는 데 도움이 된다."}, {"id": 46, "w": "contaminate", "pos": "동사", "pr": "컨태머네이트", "m": "오염시키다", "t": "환경·기후", "ex": "Leaking chemicals can contaminate groundwater.", "ko": "새어 나온 화학 물질은 지하수를 오염시킬 수 있다."}, {"id": 47, "w": "sustainable", "pos": "형용사", "pr": "서스테이너벌", "m": "지속 가능한", "t": "환경·기후", "ex": "The team proposed more sustainable farming methods.", "ko": "그 팀은 더 지속 가능한 농법을 제안했다."}, {"id": 48, "w": "deplete", "pos": "동사", "pr": "디플리트", "m": "고갈시키다", "t": "환경·기후", "ex": "Repeated harvests can deplete soil nutrients.", "ko": "반복되는 수확은 토양의 영양소를 고갈시킬 수 있다."}, {"id": 49, "w": "mitigate", "pos": "동사", "pr": "미터게이트", "m": "완화하다", "t": "환경·기후", "ex": "Shaded streets can mitigate urban heat.", "ko": "그늘진 거리는 도시의 열기를 완화할 수 있다."}, {"id": 50, "w": "restore", "pos": "동사", "pr": "리스토어", "m": "복원하다", "t": "환경·기후", "ex": "The project will restore the damaged riverbank.", "ko": "그 사업은 손상된 강둑을 복원할 것이다."}, {"id": 51, "w": "precipitation", "pos": "명사", "pr": "프리시퍼테이션", "m": "강수", "t": "환경·기후", "ex": "Annual precipitation varies across the region.", "ko": "연간 강수량은 그 지역 안에서도 다르다."}, {"id": 52, "w": "humidity", "pos": "명사", "pr": "휴미더티", "m": "습도", "t": "환경·기후", "ex": "High humidity slowed the drying process.", "ko": "높은 습도가 건조 과정을 늦추었다."}, {"id": 53, "w": "evaporation", "pos": "명사", "pr": "이배퍼레이션", "m": "증발", "t": "환경·기후", "ex": "Wind increased evaporation from the lake.", "ko": "바람이 호수의 증발을 증가시켰다."}, {"id": 54, "w": "condensation", "pos": "명사", "pr": "칸덴세이션", "m": "응결", "t": "환경·기후", "ex": "Condensation formed on the cold surface.", "ko": "차가운 표면에서 응결이 일어났다."}, {"id": 55, "w": "sequestration", "pos": "명사", "pr": "시퀘스트레이션", "m": "격리·저장", "t": "환경·기후", "ex": "The study estimated carbon sequestration in forests.", "ko": "그 연구는 숲의 탄소 격리·저장량을 추정했다."}, {"id": 56, "w": "resilience", "pos": "명사", "pr": "리질리언스", "m": "회복력", "t": "환경·기후", "ex": "Plant diversity improved the ecosystem's resilience.", "ko": "식물의 다양성이 생태계의 회복력을 높였다."}, {"id": 57, "w": "deforestation", "pos": "명사", "pr": "디포어러스테이션", "m": "산림 파괴", "t": "환경·기후", "ex": "Deforestation exposed the soil to heavy rain.", "ko": "산림 파괴로 토양이 폭우에 그대로 노출되었다."}, {"id": 58, "w": "biodegradable", "pos": "형용사", "pr": "바이오디그레이더벌", "m": "생분해성의", "t": "환경·기후", "ex": "The team tested a biodegradable packaging material.", "ko": "그 팀은 생분해성 포장재를 시험했다."}, {"id": 59, "w": "arid", "pos": "형용사", "pr": "애리드", "m": "건조한", "t": "환경·기후", "ex": "Few crops grow well in this arid region.", "ko": "이 건조한 지역에서 잘 자라는 작물은 거의 없다."}, {"id": 60, "w": "anthropogenic", "pos": "형용사", "pr": "앤스로퍼제닉", "m": "인간 활동에서 비롯된", "t": "환경·기후", "ex": "The report examined anthropogenic changes to the landscape.", "ko": "그 보고서는 인간 활동에서 비롯된 경관 변화를 조사했다."}, {"id": 61, "w": "planet", "pos": "명사", "pr": "플래닛", "m": "행성", "t": "지구·우주", "ex": "The planet has a thin atmosphere.", "ko": "그 행성에는 얇은 대기가 있다."}, {"id": 62, "w": "surface", "pos": "명사", "pr": "서어퍼스", "m": "표면", "t": "지구·우주", "ex": "Ice covers much of the surface.", "ko": "얼음이 표면의 상당 부분을 덮고 있다."}, {"id": 63, "w": "rock", "pos": "명사", "pr": "락", "m": "암석", "t": "지구·우주", "ex": "The rock contains small mineral crystals.", "ko": "그 암석에는 작은 광물 결정이 들어 있다."}, {"id": 64, "w": "layer", "pos": "명사", "pr": "레이어", "m": "층", "t": "지구·우주", "ex": "A thin layer of ash covered the ground.", "ko": "얇은 화산재 층이 땅을 덮었다."}, {"id": 65, "w": "coast", "pos": "명사", "pr": "코스트", "m": "해안", "t": "지구·우주", "ex": "The team mapped the northern coast.", "ko": "그 팀은 북쪽 해안을 지도에 표시했다."}, {"id": 66, "w": "orbit", "pos": "명사", "pr": "오어빗", "m": "궤도", "t": "지구·우주", "ex": "The satellite entered a stable orbit.", "ko": "그 위성은 안정된 궤도에 진입했다."}, {"id": 67, "w": "gravity", "pos": "명사", "pr": "그래버티", "m": "중력", "t": "지구·우주", "ex": "Gravity holds the atmosphere around Earth.", "ko": "중력은 지구 주위에 대기가 머물게 한다."}, {"id": 68, "w": "mineral", "pos": "명사", "pr": "미너럴", "m": "광물", "t": "지구·우주", "ex": "The mineral forms under high pressure.", "ko": "그 광물은 높은 압력에서 형성된다."}, {"id": 69, "w": "fossil", "pos": "명사", "pr": "파설", "m": "화석", "t": "지구·우주", "ex": "The fossil preserved the shape of a leaf.", "ko": "그 화석은 잎의 모양을 보존하고 있었다."}, {"id": 70, "w": "volcano", "pos": "명사", "pr": "발케이노", "m": "화산", "t": "지구·우주", "ex": "The volcano released a cloud of ash.", "ko": "그 화산은 화산재 구름을 뿜어냈다."}, {"id": 71, "w": "glacier", "pos": "명사", "pr": "글레이셔", "m": "빙하", "t": "지구·우주", "ex": "The glacier carved a wide valley.", "ko": "그 빙하는 넓은 계곡을 깎아 만들었다."}, {"id": 72, "w": "sediment", "pos": "명사", "pr": "세더먼트", "m": "퇴적물", "t": "지구·우주", "ex": "Fine sediment settled on the lake bed.", "ko": "고운 퇴적물이 호수 바닥에 가라앉았다."}, {"id": 73, "w": "crust", "pos": "명사", "pr": "크러스트", "m": "지각", "t": "지구·우주", "ex": "Earth's crust consists of large moving plates.", "ko": "지구의 지각은 움직이는 큰 판들로 이루어져 있다."}, {"id": 74, "w": "mantle", "pos": "명사", "pr": "맨털", "m": "맨틀", "t": "지구·우주", "ex": "Heat moves slowly through the mantle.", "ko": "열은 맨틀을 통해 천천히 이동한다."}, {"id": 75, "w": "core", "pos": "명사", "pr": "코어", "m": "핵", "t": "지구·우주", "ex": "The planet's core contains dense material.", "ko": "그 행성의 핵에는 밀도가 높은 물질이 들어 있다."}, {"id": 76, "w": "latitude", "pos": "명사", "pr": "래터투드", "m": "위도", "t": "지구·우주", "ex": "Day length varies with latitude and season.", "ko": "낮의 길이는 위도와 계절에 따라 달라진다."}, {"id": 77, "w": "longitude", "pos": "명사", "pr": "란저투드", "m": "경도", "t": "지구·우주", "ex": "The map lists the site's longitude.", "ko": "그 지도에는 해당 지점의 경도가 적혀 있다."}, {"id": 78, "w": "equator", "pos": "명사", "pr": "이퀘이터", "m": "적도", "t": "지구·우주", "ex": "The island lies close to the equator.", "ko": "그 섬은 적도 가까이에 있다."}, {"id": 79, "w": "hemisphere", "pos": "명사", "pr": "헤머스피어", "m": "반구", "t": "지구·우주", "ex": "The storm developed in the Southern Hemisphere.", "ko": "그 폭풍은 남반구에서 발생했다."}, {"id": 80, "w": "tide", "pos": "명사", "pr": "타이드", "m": "조수", "t": "지구·우주", "ex": "The rising tide covered the rocks.", "ko": "밀물이 바위를 덮었다."}, {"id": 81, "w": "tectonic", "pos": "형용사", "pr": "텍타닉", "m": "지각 구조의", "t": "지구·우주", "ex": "Tectonic activity raised the mountain range.", "ko": "지각 변동이 그 산맥을 융기시켰다."}, {"id": 82, "w": "seismic", "pos": "형용사", "pr": "사이즈믹", "m": "지진의", "t": "지구·우주", "ex": "Sensors detected weak seismic waves.", "ko": "감지기가 약한 지진파를 포착했다."}, {"id": 83, "w": "stratum", "pos": "명사", "pr": "스트레이텀", "m": "지층", "t": "지구·우주", "ex": "The fossil came from a narrow stratum.", "ko": "그 화석은 얇은 지층에서 나왔다."}, {"id": 84, "w": "magma", "pos": "명사", "pr": "매그머", "m": "마그마", "t": "지구·우주", "ex": "Magma rose through cracks in the crust.", "ko": "마그마가 지각의 틈을 통해 올라왔다."}, {"id": 85, "w": "asteroid", "pos": "명사", "pr": "애스터로이드", "m": "소행성", "t": "지구·우주", "ex": "The telescope tracked a small asteroid.", "ko": "그 망원경은 작은 소행성을 추적했다."}, {"id": 86, "w": "nebula", "pos": "명사", "pr": "네뷸러", "m": "성운", "t": "지구·우주", "ex": "The image shows gas within a distant nebula.", "ko": "그 영상은 멀리 있는 성운 내부의 기체를 보여 준다."}, {"id": 87, "w": "spectrum", "pos": "명사", "pr": "스펙트럼", "m": "스펙트럼", "t": "지구·우주", "ex": "The star's spectrum reveals its chemical composition.", "ko": "별의 스펙트럼은 그 별의 화학적 구성을 드러낸다."}, {"id": 88, "w": "luminosity", "pos": "명사", "pr": "루머나서티", "m": "광도", "t": "지구·우주", "ex": "The team calculated the star's luminosity.", "ko": "그 팀은 별의 광도를 계산했다."}, {"id": 89, "w": "accretion", "pos": "명사", "pr": "어크리션", "m": "부착에 의한 성장", "t": "지구·우주", "ex": "The model describes planetary growth through accretion.", "ko": "그 모형은 부착에 의한 행성의 성장을 설명한다."}, {"id": 90, "w": "cosmology", "pos": "명사", "pr": "카즈말러지", "m": "우주론", "t": "지구·우주", "ex": "Cosmology explores the universe's large-scale structure.", "ko": "우주론은 우주의 대규모 구조를 탐구한다."}, {"id": 91, "w": "society", "pos": "명사", "pr": "서사이어티", "m": "사회", "t": "역사·사회", "ex": "The book examines changes in rural society.", "ko": "그 책은 농촌 사회의 변화를 살펴본다."}, {"id": 92, "w": "trade", "pos": "명사", "pr": "트레이드", "m": "무역", "t": "역사·사회", "ex": "Maritime trade connected distant ports.", "ko": "해상 무역은 멀리 떨어진 항구들을 연결했다."}, {"id": 93, "w": "law", "pos": "명사", "pr": "로", "m": "법", "t": "역사·사회", "ex": "The law changed land ownership rules.", "ko": "그 법은 토지 소유 규칙을 바꾸었다."}, {"id": 94, "w": "custom", "pos": "명사", "pr": "커스텀", "m": "관습", "t": "역사·사회", "ex": "The custom spread to neighboring villages.", "ko": "그 관습은 이웃 마을들로 퍼졌다."}, {"id": 95, "w": "empire", "pos": "명사", "pr": "엠파이어", "m": "제국", "t": "역사·사회", "ex": "The empire controlled several trade routes.", "ko": "그 제국은 여러 무역로를 지배했다."}, {"id": 96, "w": "colony", "pos": "명사", "pr": "칼러니", "m": "식민지", "t": "역사·사회", "ex": "The colony exported agricultural products.", "ko": "그 식민지는 농산물을 수출했다."}, {"id": 97, "w": "migration", "pos": "명사", "pr": "마이그레이션", "m": "이주", "t": "역사·사회", "ex": "Migration increased the city's population.", "ko": "이주가 도시의 인구를 늘렸다."}, {"id": 98, "w": "settlement", "pos": "명사", "pr": "세털먼트", "m": "정착지", "t": "역사·사회", "ex": "The settlement developed near a river.", "ko": "그 정착지는 강 가까이에서 발달했다."}, {"id": 99, "w": "agriculture", "pos": "명사", "pr": "애그리컬처", "m": "농업", "t": "역사·사회", "ex": "Agriculture supported the growing population.", "ko": "농업은 늘어나는 인구를 부양했다."}, {"id": 100, "w": "artifact", "pos": "명사", "pr": "아아터팩트", "m": "유물", "t": "역사·사회", "ex": "The artifact was found beneath the floor.", "ko": "그 유물은 바닥 아래에서 발견되었다."}, {"id": 101, "w": "citizen", "pos": "명사", "pr": "시터즌", "m": "시민", "t": "역사·사회", "ex": "Each citizen could attend the public meeting.", "ko": "각 시민은 공개 회의에 참석할 수 있었다."}, {"id": 102, "w": "authority", "pos": "명사", "pr": "어쏘어러티", "m": "권한", "t": "역사·사회", "ex": "The council gained authority over local taxes.", "ko": "그 의회는 지방세에 대한 권한을 얻었다."}, {"id": 103, "w": "reform", "pos": "명사", "pr": "리포엄", "m": "개혁", "t": "역사·사회", "ex": "The reform expanded access to education.", "ko": "그 개혁은 교육 기회를 넓혔다."}, {"id": 104, "w": "revolution", "pos": "명사", "pr": "레벌루션", "m": "혁명", "t": "역사·사회", "ex": "The revolution transformed political institutions.", "ko": "그 혁명은 정치 제도를 바꾸었다."}, {"id": 105, "w": "heritage", "pos": "명사", "pr": "헤러티지", "m": "유산", "t": "역사·사회", "ex": "The museum protects the region's cultural heritage.", "ko": "그 박물관은 그 지역의 문화유산을 보호한다."}, {"id": 106, "w": "census", "pos": "명사", "pr": "센서스", "m": "인구 조사", "t": "역사·사회", "ex": "The census recorded household size.", "ko": "그 인구 조사는 가구원 수를 기록했다."}, {"id": 107, "w": "hierarchy", "pos": "명사", "pr": "하이어라아키", "m": "위계질서", "t": "역사·사회", "ex": "The organization had a rigid social hierarchy.", "ko": "그 조직에는 엄격한 사회적 위계질서가 있었다."}, {"id": 108, "w": "inequality", "pos": "명사", "pr": "인이콸러티", "m": "불평등", "t": "역사·사회", "ex": "The study examined inequality in land ownership.", "ko": "그 연구는 토지 소유의 불평등을 조사했다."}, {"id": 109, "w": "urbanization", "pos": "명사", "pr": "어어버너제이션", "m": "도시화", "t": "역사·사회", "ex": "Urbanization changed patterns of employment.", "ko": "도시화는 고용 양상을 바꾸었다."}, {"id": 110, "w": "institution", "pos": "명사", "pr": "인스터투션", "m": "제도·기관", "t": "역사·사회", "ex": "The university became an important public institution.", "ko": "그 대학은 중요한 공공 기관이 되었다."}, {"id": 111, "w": "archaeology", "pos": "명사", "pr": "아아키알러지", "m": "고고학", "t": "역사·사회", "ex": "Archaeology provides evidence of everyday life in the past.", "ko": "고고학은 과거 일상생활의 증거를 제공한다."}, {"id": 112, "w": "chronology", "pos": "명사", "pr": "크러날러지", "m": "연대순 배열", "t": "역사·사회", "ex": "The historian revised the chronology of events.", "ko": "그 역사가는 사건들의 연대순 배열을 수정했다."}, {"id": 113, "w": "sovereignty", "pos": "명사", "pr": "사버런티", "m": "주권", "t": "역사·사회", "ex": "The treaty recognized the nation's sovereignty.", "ko": "그 조약은 그 나라의 주권을 인정했다."}, {"id": 114, "w": "bureaucracy", "pos": "명사", "pr": "뷰라크러시", "m": "관료제", "t": "역사·사회", "ex": "The expanding bureaucracy required written records.", "ko": "확대되는 관료제에는 문서 기록이 필요했다."}, {"id": 115, "w": "assimilation", "pos": "명사", "pr": "어시머레이션", "m": "동화", "t": "역사·사회", "ex": "The article questions assumptions about cultural assimilation.", "ko": "그 글은 문화적 동화에 관한 가정에 의문을 제기한다."}, {"id": 116, "w": "diaspora", "pos": "명사", "pr": "다이애스퍼러", "m": "분산 이주 집단", "t": "역사·사회", "ex": "The diaspora maintained ties through newspapers.", "ko": "그 분산 이주 집단은 신문을 통해 유대를 유지했다."}, {"id": 117, "w": "kinship", "pos": "명사", "pr": "킨십", "m": "친족 관계", "t": "역사·사회", "ex": "Kinship shaped the distribution of land.", "ko": "친족 관계는 토지 분배에 영향을 주었다."}, {"id": 118, "w": "patriarchy", "pos": "명사", "pr": "페이트리아아키", "m": "가부장제", "t": "역사·사회", "ex": "The author analyzes patriarchy in family law.", "ko": "저자는 가족법에 나타난 가부장제를 분석한다."}, {"id": 119, "w": "hegemony", "pos": "명사", "pr": "히제머니", "m": "패권", "t": "역사·사회", "ex": "The essay examines the empire's regional hegemony.", "ko": "그 글은 그 제국의 지역 패권을 살펴본다."}, {"id": 120, "w": "ethnography", "pos": "명사", "pr": "에쓰나그러피", "m": "민족지 연구", "t": "역사·사회", "ex": "Her ethnography describes life in a fishing village.", "ko": "그녀의 민족지 연구는 어촌의 생활을 기술한다."}, {"id": 121, "w": "memory", "pos": "명사", "pr": "메머리", "m": "기억", "t": "심리·교육", "ex": "Sleep can influence memory.", "ko": "수면은 기억에 영향을 줄 수 있다."}, {"id": 122, "w": "behavior", "pos": "명사", "pr": "비헤이비어", "m": "행동", "t": "심리·교육", "ex": "The study recorded children's behavior during play.", "ko": "그 연구는 놀이 중 아이들의 행동을 기록했다."}, {"id": 123, "w": "attention", "pos": "명사", "pr": "어텐션", "m": "주의", "t": "심리·교육", "ex": "Background noise affected students' attention.", "ko": "배경 소음은 학생들의 주의에 영향을 주었다."}, {"id": 124, "w": "skill", "pos": "명사", "pr": "스킬", "m": "기술·능력", "t": "심리·교육", "ex": "The task requires a specific motor skill.", "ko": "그 과제에는 특정한 운동 능력이 필요하다."}, {"id": 125, "w": "reward", "pos": "명사", "pr": "리워어드", "m": "보상", "t": "심리·교육", "ex": "Participants received a small reward.", "ko": "참가자들은 작은 보상을 받았다."}, {"id": 126, "w": "emotion", "pos": "명사", "pr": "이모션", "m": "감정", "t": "심리·교육", "ex": "Facial expressions can communicate emotion.", "ko": "표정은 감정을 전달할 수 있다."}, {"id": 127, "w": "motivation", "pos": "명사", "pr": "모터베이션", "m": "동기", "t": "심리·교육", "ex": "Clear goals improved students' motivation.", "ko": "분명한 목표가 학생들의 동기를 높였다."}, {"id": 128, "w": "perception", "pos": "명사", "pr": "퍼셉션", "m": "지각", "t": "심리·교육", "ex": "Lighting can change our perception of color.", "ko": "조명은 색에 대한 우리의 지각을 바꿀 수 있다."}, {"id": 129, "w": "intelligence", "pos": "명사", "pr": "인텔러전스", "m": "지능", "t": "심리·교육", "ex": "The lecture discussed different theories of intelligence.", "ko": "그 강의는 여러 지능 이론을 다루었다."}, {"id": 130, "w": "curriculum", "pos": "명사", "pr": "커리큘럼", "m": "교육과정", "t": "심리·교육", "ex": "The school revised its science curriculum.", "ko": "그 학교는 과학 교육과정을 개정했다."}, {"id": 131, "w": "feedback", "pos": "명사", "pr": "피드백", "m": "피드백", "t": "심리·교육", "ex": "Immediate feedback helped learners correct errors.", "ko": "즉각적인 피드백은 학습자가 오류를 고치는 데 도움이 되었다."}, {"id": 132, "w": "assessment", "pos": "명사", "pr": "어세스먼트", "m": "평가", "t": "심리·교육", "ex": "The assessment included a writing task.", "ko": "그 평가에는 글쓰기 과제가 포함되었다."}, {"id": 133, "w": "cognition", "pos": "명사", "pr": "카그니션", "m": "인지", "t": "심리·교육", "ex": "The course explores language and cognition.", "ko": "그 강좌는 언어와 인지를 탐구한다."}, {"id": 134, "w": "bias", "pos": "명사", "pr": "바이어스", "m": "편향", "t": "심리·교육", "ex": "The question's wording introduced bias.", "ko": "질문의 표현 방식이 편향을 일으켰다."}, {"id": 135, "w": "stimulus", "pos": "명사", "pr": "스티뮬러스", "m": "자극", "t": "심리·교육", "ex": "A brief sound served as the stimulus.", "ko": "짧은 소리가 자극으로 사용되었다."}, {"id": 136, "w": "response", "pos": "명사", "pr": "리스판스", "m": "반응", "t": "심리·교육", "ex": "The researchers measured each participant's response.", "ko": "연구자들은 각 참가자의 반응을 측정했다."}, {"id": 137, "w": "reinforcement", "pos": "명사", "pr": "리인포어스먼트", "m": "강화", "t": "심리·교육", "ex": "Positive reinforcement increased the target behavior.", "ko": "긍정적 강화는 목표 행동을 늘렸다."}, {"id": 138, "w": "retention", "pos": "명사", "pr": "리텐션", "m": "보유·기억 유지", "t": "심리·교육", "ex": "Regular review improved vocabulary retention.", "ko": "규칙적인 복습은 어휘 기억 유지를 향상시켰다."}, {"id": 139, "w": "comprehension", "pos": "명사", "pr": "캄프리헨션", "m": "이해", "t": "심리·교육", "ex": "The exercise measures reading comprehension.", "ko": "그 연습은 읽기 이해를 측정한다."}, {"id": 140, "w": "inference", "pos": "명사", "pr": "인퍼런스", "m": "추론", "t": "심리·교육", "ex": "The conclusion depends on an uncertain inference.", "ko": "그 결론은 불확실한 추론에 달려 있다."}, {"id": 141, "w": "metacognition", "pos": "명사", "pr": "메터카그니션", "m": "메타인지", "t": "심리·교육", "ex": "Metacognition helps learners monitor their understanding.", "ko": "메타인지는 학습자가 자신의 이해를 점검하는 데 도움이 된다."}, {"id": 142, "w": "conditioning", "pos": "명사", "pr": "컨디셔닝", "m": "조건 형성", "t": "심리·교육", "ex": "The experiment demonstrated a basic form of conditioning.", "ko": "그 실험은 기본적인 조건 형성의 한 형태를 보여 주었다."}, {"id": 143, "w": "habituation", "pos": "명사", "pr": "허비추에이션", "m": "습관화", "t": "심리·교육", "ex": "Repeated exposure led to habituation.", "ko": "반복적인 노출은 습관화로 이어졌다."}, {"id": 144, "w": "dissonance", "pos": "명사", "pr": "디서넌스", "m": "부조화", "t": "심리·교육", "ex": "Conflicting beliefs can produce cognitive dissonance.", "ko": "상충하는 믿음은 인지 부조화를 일으킬 수 있다."}, {"id": 145, "w": "aptitude", "pos": "명사", "pr": "앱터투드", "m": "적성", "t": "심리·교육", "ex": "The task was designed to assess spatial aptitude.", "ko": "그 과제는 공간 적성을 평가하도록 설계되었다."}, {"id": 146, "w": "pedagogy", "pos": "명사", "pr": "페더가지", "m": "교수법", "t": "심리·교육", "ex": "The seminar focused on inclusive pedagogy.", "ko": "그 세미나는 포용적 교수법에 초점을 맞추었다."}, {"id": 147, "w": "scaffolding", "pos": "명사", "pr": "스캐펄딩", "m": "학습 지원 장치", "t": "심리·교육", "ex": "Visual prompts provided scaffolding for novice readers.", "ko": "시각적 단서는 초보 독자에게 학습 지원 장치를 제공했다."}, {"id": 148, "w": "longitudinal", "pos": "형용사", "pr": "란저투더널", "m": "종단적인", "t": "심리·교육", "ex": "The longitudinal study followed students over several years.", "ko": "그 종단 연구는 여러 해 동안 학생들을 추적했다."}, {"id": 149, "w": "implicit", "pos": "형용사", "pr": "임플리싯", "m": "암묵적인", "t": "심리·교육", "ex": "Learners acquired implicit knowledge of the pattern.", "ko": "학습자들은 그 패턴에 대한 암묵적 지식을 습득했다."}, {"id": 150, "w": "extrinsic", "pos": "형용사", "pr": "익스트린식", "m": "외적인", "t": "심리·교육", "ex": "Grades can act as an extrinsic motivator.", "ko": "성적은 외적 동기 요인으로 작용할 수 있다."}, {"id": 151, "w": "market", "pos": "명사", "pr": "마아킷", "m": "시장", "t": "경제·경영", "ex": "The market expanded after transport costs fell.", "ko": "운송비가 떨어진 뒤 시장이 확대되었다."}, {"id": 152, "w": "price", "pos": "명사", "pr": "프라이스", "m": "가격", "t": "경제·경영", "ex": "The price increased during the shortage.", "ko": "공급 부족 기간에 가격이 올랐다."}, {"id": 153, "w": "cost", "pos": "명사", "pr": "코스트", "m": "비용", "t": "경제·경영", "ex": "The company calculated the cost of repairs.", "ko": "그 회사는 수리 비용을 계산했다."}, {"id": 154, "w": "profit", "pos": "명사", "pr": "프라핏", "m": "이익", "t": "경제·경영", "ex": "The firm reported a modest profit.", "ko": "그 기업은 소폭의 이익을 보고했다."}, {"id": 155, "w": "wage", "pos": "명사", "pr": "웨이지", "m": "임금", "t": "경제·경영", "ex": "The average wage rose slowly.", "ko": "평균 임금은 천천히 올랐다."}, {"id": 156, "w": "supply", "pos": "명사", "pr": "서플라이", "m": "공급", "t": "경제·경영", "ex": "The storm disrupted the supply of grain.", "ko": "폭풍이 곡물 공급을 방해했다."}, {"id": 157, "w": "demand", "pos": "명사", "pr": "디맨드", "m": "수요", "t": "경제·경영", "ex": "Demand for housing increased near the station.", "ko": "역 근처에서 주택 수요가 늘었다."}, {"id": 158, "w": "invest", "pos": "동사", "pr": "인베스트", "m": "투자하다", "t": "경제·경영", "ex": "The company plans to invest in new equipment.", "ko": "그 회사는 새 장비에 투자할 계획이다."}, {"id": 159, "w": "budget", "pos": "명사", "pr": "버짓", "m": "예산", "t": "경제·경영", "ex": "The committee approved the research budget.", "ko": "그 위원회는 연구 예산을 승인했다."}, {"id": 160, "w": "revenue", "pos": "명사", "pr": "레버누", "m": "수입·매출", "t": "경제·경영", "ex": "Ticket sales generated additional revenue.", "ko": "입장권 판매가 추가 수입을 창출했다."}, {"id": 161, "w": "asset", "pos": "명사", "pr": "애셋", "m": "자산", "t": "경제·경영", "ex": "The building is the firm's largest asset.", "ko": "그 건물은 그 기업의 가장 큰 자산이다."}, {"id": 162, "w": "liability", "pos": "명사", "pr": "라이어빌러티", "m": "부채", "t": "경제·경영", "ex": "The loan was recorded as a liability.", "ko": "그 대출은 부채로 기록되었다."}, {"id": 163, "w": "capital", "pos": "명사", "pr": "캐퍼털", "m": "자본", "t": "경제·경영", "ex": "The business needed more capital to expand.", "ko": "그 사업체는 확장하기 위해 더 많은 자본이 필요했다."}, {"id": 164, "w": "incentive", "pos": "명사", "pr": "인센티브", "m": "유인책", "t": "경제·경영", "ex": "The tax reduction created an incentive to invest.", "ko": "세금 감면은 투자 유인책을 만들었다."}, {"id": 165, "w": "productivity", "pos": "명사", "pr": "프로덕티버티", "m": "생산성", "t": "경제·경영", "ex": "Better equipment improved labor productivity.", "ko": "더 나은 장비가 노동 생산성을 높였다."}, {"id": 166, "w": "inflation", "pos": "명사", "pr": "인플레이션", "m": "인플레이션", "t": "경제·경영", "ex": "Inflation reduced the purchasing power of savings.", "ko": "인플레이션은 저축액의 구매력을 줄였다."}, {"id": 167, "w": "recession", "pos": "명사", "pr": "리세션", "m": "경기 침체", "t": "경제·경영", "ex": "The recession caused a decline in employment.", "ko": "경기 침체는 고용 감소를 일으켰다."}, {"id": 168, "w": "subsidy", "pos": "명사", "pr": "섭서디", "m": "보조금", "t": "경제·경영", "ex": "The subsidy lowered farmers' equipment costs.", "ko": "그 보조금은 농민의 장비 비용을 낮추었다."}, {"id": 169, "w": "tariff", "pos": "명사", "pr": "태리프", "m": "관세", "t": "경제·경영", "ex": "The tariff raised the price of imported steel.", "ko": "그 관세는 수입 철강 가격을 높였다."}, {"id": 170, "w": "monopoly", "pos": "명사", "pr": "머나펄리", "m": "독점", "t": "경제·경영", "ex": "The company held a monopoly on local rail services.", "ko": "그 회사는 지역 철도 서비스를 독점했다."}, {"id": 171, "w": "competition", "pos": "명사", "pr": "캄퍼티션", "m": "경쟁", "t": "경제·경영", "ex": "Competition encouraged firms to improve quality.", "ko": "경쟁은 기업들이 품질을 개선하도록 촉진했다."}, {"id": 172, "w": "entrepreneur", "pos": "명사", "pr": "안트러프러너어", "m": "기업가", "t": "경제·경영", "ex": "The entrepreneur developed a low-cost water filter.", "ko": "그 기업가는 저비용 정수 필터를 개발했다."}, {"id": 173, "w": "allocate", "pos": "동사", "pr": "앨러케이트", "m": "배분하다", "t": "경제·경영", "ex": "Managers allocate resources among departments.", "ko": "관리자들은 부서들 사이에 자원을 배분한다."}, {"id": 174, "w": "fluctuate", "pos": "동사", "pr": "플럭추에이트", "m": "변동하다", "t": "경제·경영", "ex": "Energy prices fluctuate throughout the year.", "ko": "에너지 가격은 연중 변동한다."}, {"id": 175, "w": "equilibrium", "pos": "명사", "pr": "이퀄리브리엄", "m": "균형", "t": "경제·경영", "ex": "The model predicts a new market equilibrium.", "ko": "그 모형은 새로운 시장 균형을 예측한다."}, {"id": 176, "w": "elasticity", "pos": "명사", "pr": "일래스티서티", "m": "탄력성", "t": "경제·경영", "ex": "The study estimated the price elasticity of demand.", "ko": "그 연구는 수요의 가격 탄력성을 추정했다."}, {"id": 177, "w": "externality", "pos": "명사", "pr": "엑스터어낼러티", "m": "외부 효과", "t": "경제·경영", "ex": "Factory noise is a negative externality.", "ko": "공장 소음은 부정적 외부 효과이다."}, {"id": 178, "w": "depreciation", "pos": "명사", "pr": "디프리시에이션", "m": "감가상각", "t": "경제·경영", "ex": "The calculation includes depreciation of machinery.", "ko": "그 계산에는 기계의 감가상각이 포함된다."}, {"id": 179, "w": "liquidity", "pos": "명사", "pr": "리퀴더티", "m": "유동성", "t": "경제·경영", "ex": "The bank increased its liquidity by holding more cash.", "ko": "그 은행은 현금을 더 많이 보유하여 유동성을 높였다."}, {"id": 180, "w": "diversification", "pos": "명사", "pr": "다이버어서퍼케이션", "m": "다각화·분산", "t": "경제·경영", "ex": "Diversification reduced the portfolio's risk.", "ko": "분산 투자는 그 투자 포트폴리오의 위험을 줄였다."}, {"id": 181, "w": "art", "pos": "명사", "pr": "아아트", "m": "예술", "t": "예술·문화", "ex": "The museum displays contemporary art.", "ko": "그 박물관은 현대 예술 작품을 전시한다."}, {"id": 182, "w": "image", "pos": "명사", "pr": "이미지", "m": "이미지·영상", "t": "예술·문화", "ex": "The image combines several photographs.", "ko": "그 이미지는 여러 사진을 결합한다."}, {"id": 183, "w": "pattern", "pos": "명사", "pr": "패턴", "m": "무늬·패턴", "t": "예술·문화", "ex": "A geometric pattern covers the cloth.", "ko": "기하학적 무늬가 그 천을 덮고 있다."}, {"id": 184, "w": "style", "pos": "명사", "pr": "스타일", "m": "양식", "t": "예술·문화", "ex": "The building reflects a regional style.", "ko": "그 건물은 지역적 양식을 반영한다."}, {"id": 185, "w": "rhythm", "pos": "명사", "pr": "리듬", "m": "리듬", "t": "예술·문화", "ex": "The poem has a regular rhythm.", "ko": "그 시에는 규칙적인 리듬이 있다."}, {"id": 186, "w": "melody", "pos": "명사", "pr": "멜러디", "m": "선율", "t": "예술·문화", "ex": "The melody returns near the end.", "ko": "그 선율은 끝부분에서 다시 나온다."}, {"id": 187, "w": "sculpture", "pos": "명사", "pr": "스컬프처", "m": "조각품", "t": "예술·문화", "ex": "The sculpture was carved from limestone.", "ko": "그 조각품은 석회암을 깎아 만들었다."}, {"id": 188, "w": "portrait", "pos": "명사", "pr": "포어트릿", "m": "초상화", "t": "예술·문화", "ex": "The portrait shows the artist's sister.", "ko": "그 초상화는 화가의 누이를 보여 준다."}, {"id": 189, "w": "landscape", "pos": "명사", "pr": "랜드스케이프", "m": "풍경화", "t": "예술·문화", "ex": "The landscape depicts a river at dawn.", "ko": "그 풍경화는 새벽의 강을 묘사한다."}, {"id": 190, "w": "architecture", "pos": "명사", "pr": "아아키텍처", "m": "건축", "t": "예술·문화", "ex": "Local materials influenced the region's architecture.", "ko": "지역 재료는 그 지역의 건축에 영향을 주었다."}, {"id": 191, "w": "composition", "pos": "명사", "pr": "캄퍼지션", "m": "구성", "t": "예술·문화", "ex": "The painting's composition directs attention to the doorway.", "ko": "그림의 구성은 출입구로 시선을 이끈다."}, {"id": 192, "w": "perspective", "pos": "명사", "pr": "퍼스펙티브", "m": "원근법", "t": "예술·문화", "ex": "The artist used perspective to create depth.", "ko": "그 화가는 깊이감을 만들기 위해 원근법을 사용했다."}, {"id": 193, "w": "symbol", "pos": "명사", "pr": "심벌", "m": "상징", "t": "예술·문화", "ex": "The bird became a symbol of freedom.", "ko": "그 새는 자유의 상징이 되었다."}, {"id": 194, "w": "genre", "pos": "명사", "pr": "잔러", "m": "장르", "t": "예술·문화", "ex": "The novel combines elements from more than one genre.", "ko": "그 소설은 여러 장르의 요소를 결합한다."}, {"id": 195, "w": "narrative", "pos": "명사", "pr": "내러티브", "m": "서사", "t": "예술·문화", "ex": "The narrative moves between two time periods.", "ko": "그 서사는 두 시대를 오간다."}, {"id": 196, "w": "metaphor", "pos": "명사", "pr": "메터포어", "m": "은유", "t": "예술·문화", "ex": "The poem uses winter as a metaphor for loss.", "ko": "그 시는 겨울을 상실의 은유로 사용한다."}, {"id": 197, "w": "interpretation", "pos": "명사", "pr": "인터어프리테이션", "m": "해석", "t": "예술·문화", "ex": "The critic offered a new interpretation of the play.", "ko": "그 비평가는 그 연극에 대한 새로운 해석을 제시했다."}, {"id": 198, "w": "patron", "pos": "명사", "pr": "페이트런", "m": "후원자", "t": "예술·문화", "ex": "A wealthy patron financed the concert hall.", "ko": "부유한 후원자가 공연장 건설 자금을 댔다."}, {"id": 199, "w": "exhibit", "pos": "동사", "pr": "이그지빗", "m": "전시하다", "t": "예술·문화", "ex": "The gallery will exhibit drawings from the archive.", "ko": "그 미술관은 기록 보관소의 드로잉을 전시할 것이다."}, {"id": 200, "w": "preserve", "pos": "동사", "pr": "프리저어브", "m": "보존하다", "t": "예술·문화", "ex": "The treatment helps preserve the original colors.", "ko": "그 처리는 원래 색을 보존하는 데 도움이 된다."}, {"id": 201, "w": "aesthetic", "pos": "형용사", "pr": "에스쎄틱", "m": "미적인", "t": "예술·문화", "ex": "The design reflects both practical and aesthetic concerns.", "ko": "그 디자인은 실용적 관심과 미적 관심을 모두 반영한다."}, {"id": 202, "w": "abstract", "pos": "형용사", "pr": "앱스트랙트", "m": "추상적인", "t": "예술·문화", "ex": "The artist later turned to abstract forms.", "ko": "그 화가는 이후 추상적인 형태에 관심을 돌렸다."}, {"id": 203, "w": "figurative", "pos": "형용사", "pr": "피겨러티브", "m": "구상적인", "t": "예술·문화", "ex": "Her figurative paintings depict workers and families.", "ko": "그녀의 구상화는 노동자와 가족을 묘사한다."}, {"id": 204, "w": "improvisation", "pos": "명사", "pr": "임프라버제이션", "m": "즉흥 연주", "t": "예술·문화", "ex": "Improvisation is central to the performance.", "ko": "즉흥 연주는 그 공연의 핵심이다."}, {"id": 205, "w": "harmony", "pos": "명사", "pr": "하아머니", "m": "화성", "t": "예술·문화", "ex": "The composer experimented with unusual harmony.", "ko": "그 작곡가는 특이한 화성을 실험했다."}, {"id": 206, "w": "dissonant", "pos": "형용사", "pr": "디서넌트", "m": "불협화음의", "t": "예술·문화", "ex": "The dissonant chord creates tension.", "ko": "그 불협화 화음은 긴장감을 만든다."}, {"id": 207, "w": "iconography", "pos": "명사", "pr": "아이커나그러피", "m": "도상학", "t": "예술·문화", "ex": "The course introduces the iconography of medieval art.", "ko": "그 강좌는 중세 미술의 도상학을 소개한다."}, {"id": 208, "w": "vernacular", "pos": "형용사", "pr": "버내큘러", "m": "토착의", "t": "예술·문화", "ex": "The house follows a vernacular building tradition.", "ko": "그 집은 토착 건축 전통을 따른다."}, {"id": 209, "w": "juxtaposition", "pos": "명사", "pr": "적스터퍼지션", "m": "병치", "t": "예술·문화", "ex": "The juxtaposition of old and new objects creates contrast.", "ko": "오래된 물건과 새로운 물건의 병치는 대비를 만든다."}, {"id": 210, "w": "provenance", "pos": "명사", "pr": "프라버넌스", "m": "출처·소장 이력", "t": "예술·문화", "ex": "The museum investigated the painting's provenance.", "ko": "그 박물관은 그림의 소장 이력을 조사했다."}, {"id": 211, "w": "tool", "pos": "명사", "pr": "툴", "m": "도구", "t": "기술·공학", "ex": "The tool measures the thickness of metal sheets.", "ko": "그 도구는 금속판의 두께를 측정한다."}, {"id": 212, "w": "device", "pos": "명사", "pr": "디바이스", "m": "장치", "t": "기술·공학", "ex": "The device records changes in pressure.", "ko": "그 장치는 압력 변화를 기록한다."}, {"id": 213, "w": "engine", "pos": "명사", "pr": "엔진", "m": "엔진", "t": "기술·공학", "ex": "The engine converts fuel into motion.", "ko": "엔진은 연료를 운동으로 전환한다."}, {"id": 214, "w": "network", "pos": "명사", "pr": "네트워어크", "m": "망·네트워크", "t": "기술·공학", "ex": "The network connects sensors across the city.", "ko": "그 네트워크는 도시 곳곳의 감지기를 연결한다."}, {"id": 215, "w": "signal", "pos": "명사", "pr": "시그널", "m": "신호", "t": "기술·공학", "ex": "The receiver detected a weak signal.", "ko": "수신기가 약한 신호를 감지했다."}, {"id": 216, "w": "sensor", "pos": "명사", "pr": "센서", "m": "감지기", "t": "기술·공학", "ex": "The sensor measures soil moisture.", "ko": "그 감지기는 토양 수분을 측정한다."}, {"id": 217, "w": "circuit", "pos": "명사", "pr": "서어킷", "m": "회로", "t": "기술·공학", "ex": "The circuit controls the motor's speed.", "ko": "그 회로는 모터의 속도를 제어한다."}, {"id": 218, "w": "battery", "pos": "명사", "pr": "배터리", "m": "배터리", "t": "기술·공학", "ex": "The battery stores energy from the solar panel.", "ko": "그 배터리는 태양 전지판에서 나온 에너지를 저장한다."}, {"id": 219, "w": "component", "pos": "명사", "pr": "컴포넌트", "m": "부품", "t": "기술·공학", "ex": "The damaged component was replaced.", "ko": "손상된 부품을 교체했다."}, {"id": 220, "w": "efficient", "pos": "형용사", "pr": "이피션트", "m": "효율적인", "t": "기술·공학", "ex": "The new system is more efficient at cooling.", "ko": "새 시스템은 냉각 효율이 더 높다."}, {"id": 221, "w": "automate", "pos": "동사", "pr": "오터메이트", "m": "자동화하다", "t": "기술·공학", "ex": "The company will automate routine inspections.", "ko": "그 회사는 정기 검사를 자동화할 것이다."}, {"id": 222, "w": "transmit", "pos": "동사", "pr": "트랜즈밋", "m": "전송하다", "t": "기술·공학", "ex": "The instrument can transmit data wirelessly.", "ko": "그 기기는 자료를 무선으로 전송할 수 있다."}, {"id": 223, "w": "interface", "pos": "명사", "pr": "인터페이스", "m": "인터페이스", "t": "기술·공학", "ex": "The interface displays information in real time.", "ko": "그 인터페이스는 정보를 실시간으로 표시한다."}, {"id": 224, "w": "algorithm", "pos": "명사", "pr": "앨거리듬", "m": "알고리즘", "t": "기술·공학", "ex": "The algorithm sorts records by date.", "ko": "그 알고리즘은 기록을 날짜순으로 정렬한다."}, {"id": 225, "w": "prototype", "pos": "명사", "pr": "프로터타입", "m": "시제품", "t": "기술·공학", "ex": "Engineers tested the prototype under heavy loads.", "ko": "기술자들은 큰 하중 아래에서 시제품을 시험했다."}, {"id": 226, "w": "infrastructure", "pos": "명사", "pr": "인프러스트럭처", "m": "기반 시설", "t": "기술·공학", "ex": "Reliable infrastructure supports industrial development.", "ko": "신뢰할 수 있는 기반 시설은 산업 발전을 뒷받침한다."}, {"id": 227, "w": "innovation", "pos": "명사", "pr": "이너베이션", "m": "혁신", "t": "기술·공학", "ex": "The innovation reduced manufacturing waste.", "ko": "그 혁신은 제조 과정의 폐기물을 줄였다."}, {"id": 228, "w": "patent", "pos": "명사", "pr": "패턴트", "m": "특허", "t": "기술·공학", "ex": "The company applied for a patent on the design.", "ko": "그 회사는 그 설계에 대한 특허를 신청했다."}, {"id": 229, "w": "precision", "pos": "명사", "pr": "프리시전", "m": "정밀도", "t": "기술·공학", "ex": "The instrument offers greater precision.", "ko": "그 기기는 더 높은 정밀도를 제공한다."}, {"id": 230, "w": "constraint", "pos": "명사", "pr": "컨스트레인트", "m": "제약", "t": "기술·공학", "ex": "Limited space was a major design constraint.", "ko": "제한된 공간은 주요 설계 제약이었다."}, {"id": 231, "w": "optimize", "pos": "동사", "pr": "압터마이즈", "m": "최적화하다", "t": "기술·공학", "ex": "The software helps optimize energy use.", "ko": "그 소프트웨어는 에너지 사용을 최적화하는 데 도움이 된다."}, {"id": 232, "w": "calibrate", "pos": "동사", "pr": "캘러브레이트", "m": "보정하다", "t": "기술·공학", "ex": "Technicians calibrate the sensor before each test.", "ko": "기술자들은 매 시험 전에 감지기를 보정한다."}, {"id": 233, "w": "semiconductor", "pos": "명사", "pr": "세미컨덕터", "m": "반도체", "t": "기술·공학", "ex": "Silicon is a widely used semiconductor.", "ko": "규소는 널리 쓰이는 반도체이다."}, {"id": 234, "w": "conductivity", "pos": "명사", "pr": "칸덕티버티", "m": "전도도", "t": "기술·공학", "ex": "The team measured the material's electrical conductivity.", "ko": "그 팀은 그 물질의 전기 전도도를 측정했다."}, {"id": 235, "w": "insulation", "pos": "명사", "pr": "인설레이션", "m": "단열·절연", "t": "기술·공학", "ex": "Better insulation reduced heat loss.", "ko": "더 나은 단열은 열 손실을 줄였다."}, {"id": 236, "w": "tensile", "pos": "형용사", "pr": "텐설", "m": "인장의", "t": "기술·공학", "ex": "The test measured the cable's tensile strength.", "ko": "그 시험은 케이블의 인장 강도를 측정했다."}, {"id": 237, "w": "redundancy", "pos": "명사", "pr": "리던던시", "m": "중복 설계", "t": "기술·공학", "ex": "Redundancy allows the system to operate after a component fails.", "ko": "중복 설계는 부품이 고장 난 뒤에도 시스템이 작동하게 한다."}, {"id": 238, "w": "scalability", "pos": "명사", "pr": "스케일러빌러티", "m": "확장성", "t": "기술·공학", "ex": "The developers tested the platform's scalability.", "ko": "개발자들은 플랫폼의 확장성을 시험했다."}, {"id": 239, "w": "encryption", "pos": "명사", "pr": "인크립션", "m": "암호화", "t": "기술·공학", "ex": "Encryption protects data during transmission.", "ko": "암호화는 전송 중 자료를 보호한다."}, {"id": 240, "w": "miniaturization", "pos": "명사", "pr": "미니어처러제이션", "m": "소형화", "t": "기술·공학", "ex": "Miniaturization made the device easier to carry.", "ko": "소형화로 그 장치를 휴대하기 쉬워졌다."}, {"id": 241, "w": "matter", "pos": "명사", "pr": "매터", "m": "물질", "t": "물질·에너지", "ex": "Matter can exist in different physical states.", "ko": "물질은 서로 다른 물리적 상태로 존재할 수 있다."}, {"id": 242, "w": "solid", "pos": "명사", "pr": "살리드", "m": "고체", "t": "물질·에너지", "ex": "The solid expanded when heated.", "ko": "그 고체는 가열되자 팽창했다."}, {"id": 243, "w": "liquid", "pos": "명사", "pr": "리퀴드", "m": "액체", "t": "물질·에너지", "ex": "The liquid flowed through a narrow tube.", "ko": "그 액체는 좁은 관을 통해 흘렀다."}, {"id": 244, "w": "gas", "pos": "명사", "pr": "개스", "m": "기체", "t": "물질·에너지", "ex": "The gas filled the sealed container.", "ko": "그 기체는 밀폐된 용기를 채웠다."}, {"id": 245, "w": "heat", "pos": "명사", "pr": "히트", "m": "열", "t": "물질·에너지", "ex": "Heat moved from the metal to the water.", "ko": "열이 금속에서 물로 이동했다."}, {"id": 246, "w": "force", "pos": "명사", "pr": "포어스", "m": "힘", "t": "물질·에너지", "ex": "A small force moved the object.", "ko": "작은 힘이 그 물체를 움직였다."}, {"id": 247, "w": "energy", "pos": "명사", "pr": "에너지", "m": "에너지", "t": "물질·에너지", "ex": "The system stores energy in a spring.", "ko": "그 시스템은 용수철에 에너지를 저장한다."}, {"id": 248, "w": "mass", "pos": "명사", "pr": "매스", "m": "질량", "t": "물질·에너지", "ex": "The balance measures the sample's mass.", "ko": "그 저울은 시료의 질량을 측정한다."}, {"id": 249, "w": "volume", "pos": "명사", "pr": "발륨", "m": "부피", "t": "물질·에너지", "ex": "The gas occupied a larger volume.", "ko": "그 기체는 더 큰 부피를 차지했다."}, {"id": 250, "w": "density", "pos": "명사", "pr": "덴서티", "m": "밀도", "t": "물질·에너지", "ex": "The two liquids differ in density.", "ko": "그 두 액체는 밀도가 다르다."}, {"id": 251, "w": "atom", "pos": "명사", "pr": "애텀", "m": "원자", "t": "물질·에너지", "ex": "The diagram shows the structure of an atom.", "ko": "그 도식은 원자의 구조를 보여 준다."}, {"id": 252, "w": "molecule", "pos": "명사", "pr": "말러큘", "m": "분자", "t": "물질·에너지", "ex": "Each molecule contains several atoms.", "ko": "각 분자에는 여러 원자가 들어 있다."}, {"id": 253, "w": "element", "pos": "명사", "pr": "엘러먼트", "m": "원소", "t": "물질·에너지", "ex": "Copper is a chemical element.", "ko": "구리는 화학 원소이다."}, {"id": 254, "w": "compound", "pos": "명사", "pr": "캄파운드", "m": "화합물", "t": "물질·에너지", "ex": "The compound dissolves readily in water.", "ko": "그 화합물은 물에 쉽게 녹는다."}, {"id": 255, "w": "reaction", "pos": "명사", "pr": "리액션", "m": "반응", "t": "물질·에너지", "ex": "The reaction released a small amount of heat.", "ko": "그 반응은 소량의 열을 방출했다."}, {"id": 256, "w": "solution", "pos": "명사", "pr": "설루션", "m": "용액", "t": "물질·에너지", "ex": "The solution became cloudy after cooling.", "ko": "그 용액은 냉각 후 뿌옇게 되었다."}, {"id": 257, "w": "solvent", "pos": "명사", "pr": "살번트", "m": "용매", "t": "물질·에너지", "ex": "Water was used as the solvent.", "ko": "물을 용매로 사용했다."}, {"id": 258, "w": "catalyst", "pos": "명사", "pr": "캐털리스트", "m": "촉매", "t": "물질·에너지", "ex": "The catalyst accelerated the reaction.", "ko": "그 촉매는 반응을 가속했다."}, {"id": 259, "w": "friction", "pos": "명사", "pr": "프릭션", "m": "마찰", "t": "물질·에너지", "ex": "Friction slowed the moving block.", "ko": "마찰은 움직이는 블록의 속도를 늦추었다."}, {"id": 260, "w": "velocity", "pos": "명사", "pr": "벌라서티", "m": "속도", "t": "물질·에너지", "ex": "The sensor recorded the object's velocity.", "ko": "그 감지기는 물체의 속도를 기록했다."}, {"id": 261, "w": "acceleration", "pos": "명사", "pr": "액셀러레이션", "m": "가속도", "t": "물질·에너지", "ex": "The graph shows a constant acceleration.", "ko": "그 그래프는 일정한 가속도를 보여 준다."}, {"id": 262, "w": "momentum", "pos": "명사", "pr": "모멘텀", "m": "운동량", "t": "물질·에너지", "ex": "The collision transferred momentum between the objects.", "ko": "그 충돌은 물체들 사이에 운동량을 전달했다."}, {"id": 263, "w": "wavelength", "pos": "명사", "pr": "웨이브렝쓰", "m": "파장", "t": "물질·에너지", "ex": "The filter allows light of one wavelength to pass.", "ko": "그 필터는 한 파장의 빛을 통과시킨다."}, {"id": 264, "w": "frequency", "pos": "명사", "pr": "프리퀀시", "m": "진동수", "t": "물질·에너지", "ex": "The frequency increased as the source vibrated faster.", "ko": "진동원이 더 빠르게 진동하면서 진동수가 증가했다."}, {"id": 265, "w": "radiation", "pos": "명사", "pr": "레이디에이션", "m": "복사", "t": "물질·에너지", "ex": "The surface loses energy through thermal radiation.", "ko": "그 표면은 열복사를 통해 에너지를 잃는다."}, {"id": 266, "w": "isotope", "pos": "명사", "pr": "아이서토프", "m": "동위 원소", "t": "물질·에너지", "ex": "The team measured the abundance of each isotope.", "ko": "그 팀은 각 동위 원소의 존재비를 측정했다."}, {"id": 267, "w": "oxidation", "pos": "명사", "pr": "악서데이션", "m": "산화", "t": "물질·에너지", "ex": "Oxidation changed the metal's surface color.", "ko": "산화가 금속의 표면색을 바꾸었다."}, {"id": 268, "w": "solubility", "pos": "명사", "pr": "살류빌러티", "m": "용해도", "t": "물질·에너지", "ex": "Temperature affects the substance's solubility.", "ko": "온도는 그 물질의 용해도에 영향을 준다."}, {"id": 269, "w": "entropy", "pos": "명사", "pr": "엔트러피", "m": "엔트로피", "t": "물질·에너지", "ex": "The model tracks changes in entropy.", "ko": "그 모형은 엔트로피의 변화를 추적한다."}, {"id": 270, "w": "stoichiometry", "pos": "명사", "pr": "스토이키아머트리", "m": "화학량론", "t": "물질·에너지", "ex": "Stoichiometry relates the amounts of reactants and products.", "ko": "화학량론은 반응물과 생성물의 양을 연관 짓는다."}, {"id": 271, "w": "research", "pos": "명사", "pr": "리서어치", "m": "연구", "t": "연구·학술 사고", "ex": "The research focused on coastal communities.", "ko": "그 연구는 해안 공동체에 초점을 맞추었다."}, {"id": 272, "w": "data", "pos": "명사", "pr": "데이터", "m": "자료", "t": "연구·학술 사고", "ex": "The data were collected during winter.", "ko": "그 자료는 겨울에 수집되었다."}, {"id": 273, "w": "evidence", "pos": "명사", "pr": "에버던스", "m": "증거", "t": "연구·학술 사고", "ex": "The claim requires stronger evidence.", "ko": "그 주장에는 더 강력한 증거가 필요하다."}, {"id": 274, "w": "method", "pos": "명사", "pr": "메써드", "m": "방법", "t": "연구·학술 사고", "ex": "The team developed a new sampling method.", "ko": "그 팀은 새로운 표본 추출 방법을 개발했다."}, {"id": 275, "w": "result", "pos": "명사", "pr": "리절트", "m": "결과", "t": "연구·학술 사고", "ex": "The result differed from our prediction.", "ko": "그 결과는 우리의 예측과 달랐다."}, {"id": 276, "w": "source", "pos": "명사", "pr": "소어스", "m": "출처", "t": "연구·학술 사고", "ex": "The author identified the source of each quotation.", "ko": "저자는 각 인용문의 출처를 밝혔다."}, {"id": 277, "w": "sample", "pos": "명사", "pr": "샘펄", "m": "표본", "t": "연구·학술 사고", "ex": "The sample included residents from several districts.", "ko": "그 표본에는 여러 구역의 주민이 포함되었다."}, {"id": 278, "w": "survey", "pos": "명사", "pr": "서어베이", "m": "설문 조사", "t": "연구·학술 사고", "ex": "The survey asked residents about public transport.", "ko": "그 설문 조사는 주민들에게 대중교통에 관해 물었다."}, {"id": 279, "w": "theory", "pos": "명사", "pr": "씨어리", "m": "이론", "t": "연구·학술 사고", "ex": "The findings support the existing theory.", "ko": "그 연구 결과는 기존 이론을 뒷받침한다."}, {"id": 280, "w": "variable", "pos": "명사", "pr": "베리어벌", "m": "변수", "t": "연구·학술 사고", "ex": "Temperature was the only variable changed.", "ko": "온도가 변경된 유일한 변수였다."}, {"id": 281, "w": "hypothesis", "pos": "명사", "pr": "하이파써시스", "m": "가설", "t": "연구·학술 사고", "ex": "The experiment tested a hypothesis about sleep.", "ko": "그 실험은 수면에 관한 가설을 검증했다."}, {"id": 282, "w": "analyze", "pos": "동사", "pr": "애널라이즈", "m": "분석하다", "t": "연구·학술 사고", "ex": "Researchers analyze the recordings for recurring patterns.", "ko": "연구자들은 반복되는 패턴을 찾기 위해 녹음 자료를 분석한다."}, {"id": 283, "w": "compare", "pos": "동사", "pr": "컴페어", "m": "비교하다", "t": "연구·학술 사고", "ex": "The study will compare two teaching methods.", "ko": "그 연구는 두 교수법을 비교할 것이다."}, {"id": 284, "w": "define", "pos": "동사", "pr": "디파인", "m": "정의하다", "t": "연구·학술 사고", "ex": "The authors define the term in the introduction.", "ko": "저자들은 서론에서 그 용어를 정의한다."}, {"id": 285, "w": "interpret", "pos": "동사", "pr": "인터어프릿", "m": "해석하다", "t": "연구·학술 사고", "ex": "Scholars interpret the passage in different ways.", "ko": "학자들은 그 구절을 서로 다르게 해석한다."}, {"id": 286, "w": "estimate", "pos": "동사", "pr": "에스터메이트", "m": "추정하다", "t": "연구·학술 사고", "ex": "The model can estimate future water demand.", "ko": "그 모형은 미래의 물 수요를 추정할 수 있다."}, {"id": 287, "w": "valid", "pos": "형용사", "pr": "밸리드", "m": "타당한", "t": "연구·학술 사고", "ex": "The conclusion is valid only under these conditions.", "ko": "그 결론은 이 조건에서만 타당하다."}, {"id": 288, "w": "reliable", "pos": "형용사", "pr": "릴라이어벌", "m": "신뢰할 수 있는", "t": "연구·학술 사고", "ex": "The instrument provides reliable measurements.", "ko": "그 기기는 신뢰할 수 있는 측정값을 제공한다."}, {"id": 289, "w": "significant", "pos": "형용사", "pr": "시그니피컨트", "m": "유의한·중요한", "t": "연구·학술 사고", "ex": "The analysis found a statistically significant difference.", "ko": "그 분석은 통계적으로 유의한 차이를 발견했다."}, {"id": 290, "w": "correlation", "pos": "명사", "pr": "코어럴레이션", "m": "상관관계", "t": "연구·학술 사고", "ex": "The study found a correlation between the two measures.", "ko": "그 연구는 두 측정치 사이의 상관관계를 발견했다."}, {"id": 291, "w": "causation", "pos": "명사", "pr": "코제이션", "m": "인과관계", "t": "연구·학술 사고", "ex": "Correlation alone does not establish causation.", "ko": "상관관계만으로 인과관계를 확립할 수는 없다."}, {"id": 292, "w": "replicate", "pos": "동사", "pr": "레플러케이트", "m": "재현하다", "t": "연구·학술 사고", "ex": "Another team attempted to replicate the experiment.", "ko": "다른 팀이 그 실험을 재현하려고 시도했다."}, {"id": 293, "w": "empirical", "pos": "형용사", "pr": "엠피리컬", "m": "경험적·실증적인", "t": "연구·학술 사고", "ex": "The argument rests on empirical evidence.", "ko": "그 주장은 실증적 증거에 기초한다."}, {"id": 294, "w": "qualitative", "pos": "형용사", "pr": "콸러테이티브", "m": "질적인", "t": "연구·학술 사고", "ex": "The project used qualitative interviews.", "ko": "그 연구 사업은 질적 면접을 활용했다."}, {"id": 295, "w": "quantitative", "pos": "형용사", "pr": "콴터테이티브", "m": "양적인", "t": "연구·학술 사고", "ex": "The report presents a quantitative analysis of sales.", "ko": "그 보고서는 매출의 양적 분석을 제시한다."}, {"id": 296, "w": "confounding", "pos": "형용사", "pr": "컨파운딩", "m": "교란하는", "t": "연구·학술 사고", "ex": "The researchers controlled for confounding factors.", "ko": "연구자들은 교란 요인들을 통제했다."}, {"id": 297, "w": "falsifiable", "pos": "형용사", "pr": "폴서파이어벌", "m": "반증 가능한", "t": "연구·학술 사고", "ex": "A scientific hypothesis should be falsifiable.", "ko": "과학적 가설은 반증 가능해야 한다."}, {"id": 298, "w": "extrapolate", "pos": "동사", "pr": "익스트래펄레이트", "m": "외삽하다", "t": "연구·학술 사고", "ex": "The model can extrapolate beyond the observed range.", "ko": "그 모형은 관측된 범위 밖으로 외삽할 수 있다."}, {"id": 299, "w": "parsimonious", "pos": "형용사", "pr": "파아써모니어스", "m": "간명한", "t": "연구·학술 사고", "ex": "The researchers preferred a more parsimonious explanation.", "ko": "연구자들은 더 간명한 설명을 선호했다."}, {"id": 300, "w": "robust", "pos": "형용사", "pr": "로버스트", "m": "견고한", "t": "연구·학술 사고", "ex": "The result remained robust across different models.", "ko": "그 결과는 서로 다른 모형에서도 견고하게 유지되었다."}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rng=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const dstr=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const today=()=>dstr(new Date());
+const byId={};for(const w of W)byId[w.id]=w;
+
+const NODES=[];
+const st=(k,day)=>NODES.push({k:"s"+k,type:"stage",day,num:"스테이지 "+k,tp:W[(k-1)*15].t+" "+(k%2?1:2),ids:rng((k-1)*15+1,k*15),min:6});
+const boss=(k,num,tp,a,b,n,day,type)=>NODES.push({k,type:type||"boss",day,num,tp,ids:rng(a,b),n,min:type==="final"?9:4});
+for(let k=1;k<=5;k++)st(k,1);boss("bA","보스 1","1~5 스테이지 복습",1,75,20,1);
+for(let k=6;k<=10;k++)st(k,1);boss("bB","보스 2","6~10 스테이지 복습",76,150,20,1);
+boss("rv","어제 복습","1일차 150단어 중 약한 것",1,150,20,2);
+for(let k=11;k<=15;k++)st(k,2);boss("bC","보스 3","11~15 스테이지 복습",151,225,20,2);
+for(let k=16;k<=20;k++)st(k,2);boss("bD","보스 4","16~20 스테이지 복습",226,300,20,2);
+boss("fin","최종 시험","300단어 50문제",1,300,50,2,"final");
+const TITLES=["새싹","도전자","탐험가","단어 사냥꾼","학자","연구원","교수","토플 마스터"];
+const XPL=500;
+
+let S={p:{},xp:0,nodes:{},start:"",sound:true,bestCombo:0};
+try{const raw=localStorage.getItem("toefl300v2");if(raw)S=Object.assign(S,JSON.parse(raw));else{const o=localStorage.getItem("toefl300");if(o)S.p=JSON.parse(o).p||{}}}catch(e){}
+const P=id=>S.p[id]||(S.p[id]={b:0,c:0,x:0});
+let docRef=null,saveT=null,writing=false,dirty=false;
+function save(){
+  try{localStorage.setItem("toefl300v2",JSON.stringify(S))}catch(e){}
+  if(!docRef)return;dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,1500);
+}
+async function flush(){
+  if(!docRef||writing||!dirty)return;writing=true;dirty=false;
+  try{await docRef.set({s:JSON.stringify(S),at:Date.now()});$("sync").textContent="· 내 계정에 저장됨"}catch(e){$("sync").textContent="· 이 기기에만 저장"}
+  writing=false;if(dirty)flush();
+}
+
+/* sound */
+let AC=null;
+function tone(fs,dur,type){
+  if(!S.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;
+    fs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||"triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+i*dur);g.gain.exponentialRampToValueAtTime(.18,t0+i*dur+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+(i+1)*dur);o.connect(g).connect(AC.destination);o.start(t0+i*dur);o.stop(t0+(i+1)*dur+.02)})}catch(e){}
+}
+let tts=null;
+async function say(text){
+  if(tts){try{await tts.speak(text,{language:"en"});return}catch(e){if(e&&e.code==="not_granted")tts=null}}
+  try{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+const spkSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const spk=(t,l)=>`<button class="spk" type="button" data-say="${esc(t)}" aria-label="${esc(l||"발음 듣기")}">${spkSvg}</button>`;
+function confetti(){
+  const cs=["#ffd23f","#1d2bd8","#4fd08a","#ff7b66","#8d98ff"];
+  for(let i=0;i<46;i++){const s=document.createElement("span");s.className="conf";s.style.left=Math.random()*100+"vw";s.style.background=cs[i%5];s.style.animationDelay=Math.random()*.5+"s";s.style.animationDuration=1.8+Math.random()*1.2+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),3600)}
+}
+function popText(t){const d=document.createElement("div");d.className="pop";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),950)}
+
+/* progress helpers */
+const cleared=k=>!!S.nodes[k];
+const nextIdx=()=>{const i=NODES.findIndex(n=>!cleared(n.k));return i<0?NODES.length:i};
+const unlocked=i=>i<=nextIdx();
+function dayNo(){if(!S.start)return 1;const a=new Date(S.start),b=new Date(today());return Math.max(1,Math.round((b-a)/864e5)+1)}
+
+function home(){
+  show("vHome");
+  const lv=Math.floor(S.xp/XPL);$("lvN").textContent=lv+1;$("lvT").textContent=TITLES[Math.min(lv,TITLES.length-1)];
+  $("lvX").textContent=S.xp.toLocaleString()+" XP · 다음 레벨까지 "+(XPL-S.xp%XPL);$("lvB").style.width=(S.xp%XPL)/XPL*100+"%";
+  const d=Math.min(dayNo(),2),ni=nextIdx();
+  const goalNodes=NODES.filter(n=>n.day<=d),gDone=goalNodes.filter(n=>cleared(n.k)).length;
+  const left=goalNodes.filter(n=>!cleared(n.k)),mins=left.reduce((s,n)=>s+n.min,0);
+  const all=NODES.filter(n=>cleared(n.k)).length;
+  const learned=W.filter(w=>P(w.id).c>0).length;
+  if(ni>=NODES.length){$("gTxt").innerHTML="<b>챌린지 완료!</b> 300단어를 모두 정복했어요 🎉";$("go").innerHTML="최종 시험 다시<small>최고 기록 깨기</small>";}
+  else if(!left.length){$("gTxt").innerHTML="<b>오늘 목표 달성!</b> 내일 2일차를 미리 해도 좋아요";$("go").innerHTML="▶ "+esc(NODES[ni].num)+"<small>미리 하기</small>";}
+  else{$("gTxt").innerHTML=`<b>${d}일차</b> 오늘 목표 ${gDone} / ${goalNodes.length} 클리어 · 남은 시간 약 ${mins}분`;$("go").innerHTML="▶ "+esc(NODES[ni].num)+"<small>"+(cleared(NODES[Math.max(0,ni-1)].k)&&ni>0?"이어하기":"시작하기")+"</small>";}
+  $("gBar").style.width=(goalNodes.length?gDone/goalNodes.length*100:0)+"%";
+  $("gSub").textContent=`전체 ${all}/${NODES.length} 칸 · 만난 단어 ${learned}/300 · 최고 콤보 ${S.bestCombo}`;
+  $("days").innerHTML=[1,2].map(dd=>{
+    const ns=NODES.map((n,i)=>({n,i})).filter(o=>o.n.day===dd);
+    const done=ns.filter(o=>cleared(o.n.k)).length,min=ns.reduce((s,o)=>s+o.n.min,0);
+    return `<div class="day"><div class="dayhead"><h2 class="g" style="margin:0">${dd}일차${dd===1?" · 단어 1~150":" · 단어 151~300 + 최종 시험"}</h2><span>${done}/${ns.length} 클리어 · 약 ${min>=60?(min/60).toFixed(1)+"시간":min+"분"}</span></div><div class="trail">${ns.map(({n,i})=>{
+      const r=S.nodes[n.k],lock=!unlocked(i),cls=["node",n.type==="stage"?"":n.type,lock?"lock":"",i===ni?"next":"",r?"done":""].join(" ");
+      const stars=[1,2,3].map(s=>`<span class="${r&&r.stars>=s?"on":""}">★</span>`).join("");
+      return `<button type="button" class="${cls}" data-node="${i}" ${lock?'aria-disabled="true"':""}><span>${lock?'<span class="lk" aria-label="잠김">🔒</span>':""}<span class="num g">${esc(n.num)}</span><div class="tp">${esc(n.tp)}</div></span><span class="st">${stars}</span></button>`}).join("")}</div></div>`}).join("");
+  const wc=W.filter(w=>P(w.id).x>0&&P(w.id).b<4).length;$("tWrongS").textContent=wc?wc+"개 단어가 기다려요":"아직 틀린 단어가 없어요";
+  $("tSoundB").textContent=S.sound?"효과음 켜짐":"효과음 꺼짐";
+  table();
+}
+function show(v){document.body.classList.toggle("play",v!=="vHome");for(const id of ["vHome","vPrev","vPlay","vRes"])$(id).classList.toggle("hide",id!==v);window.scrollTo(0,0)}
+function table(){
+  const f=($("find").value||"").trim().toLowerCase();
+  const rows=W.filter(w=>!f||w.w.toLowerCase().includes(f)||w.m.includes(f));
+  $("tbody").innerHTML=rows.map(w=>`<tr><td>${w.id}</td><td class="w">${esc(w.w)}<br><span style="font-weight:400;font-family:'Noto Sans KR';color:var(--mute);font-size:13px">${esc(w.pos)} [${esc(w.pr)}]</span></td><td>${esc(w.m)}</td><td>${esc(w.ex)}<br><span style="color:var(--mute)">${esc(w.ko)}</span></td></tr>`).join("")||'<tr><td colspan="4">찾는 단어가 없어요.</td></tr>';
+}
+
+/* rounds */
+let R=null,cur=null,done=false,t0=0,autoT=null;
+function weakPick(ids,n){
+  const wt=id=>{const p=P(id);return [2,5,3.5,2,1,.5][p.b]+p.x*1.5};
+  const pool=ids.slice(),out=[];
+  while(out.length<n&&pool.length){let tot=pool.reduce((s,id)=>s+wt(id),0),r=Math.random()*tot,k=0;for(;k<pool.length-1;k++){r-=wt(pool[k]);if(r<=0)break}out.push(pool.splice(k,1)[0])}
+  return out;
+}
+function openNode(i){
+  if(!unlocked(i))return;const n=NODES[i];
+  if(n.type==="stage"){
+    show("vPrev");$("pvT").textContent=n.num+" · "+n.tp;
+    $("pvL").innerHTML=n.ids.map(id=>{const w=byId[id];return `<div class="pw"><div><b class="en">${esc(w.w)}</b> <span class="s">${esc(w.pos)} [${esc(w.pr)}]</span><div class="m">${esc(w.m)}</div><div class="e">${esc(w.ex)}</div></div>${spk(w.w)}</div>`}).join("");
+    $("pvGo").onclick=()=>start(n,i);
+  }else start(n,i);
+}
+function start(n,i){
+  let ids;
+  if(n.type==="stage")ids=shuffle(n.ids.slice());
+  else if(n.type==="wrong")ids=n.ids;
+  else ids=weakPick(n.ids,n.n);
+  R={n,i,q:ids.map(id=>({id,pass:0})),need:n.type==="stage"?ids.length*2:ids.length,got:0,first:{},combo:0,maxc:0,xp:0,asked:0,firstOk:0};
+  show("vPlay");ask();
+}
+function distract(w,n){
+  const same=shuffle(W.filter(o=>o.id!==w.id&&o.t===w.t&&o.pos===w.pos&&o.m!==w.m));
+  const rest=shuffle(W.filter(o=>o.id!==w.id&&o.m!==w.m&&!same.includes(o)));
+  return same.concat(rest).slice(0,n);
+}
+function blankParts(w){
+  const b=w.w.toLowerCase(),stem=b.slice(0,Math.max(3,b.length-2));
+  const m=w.ex.match(new RegExp("\\b"+stem+"[a-z]*","i"));
+  return m?{pre:w.ex.slice(0,m.index),post:w.ex.slice(m.index+m[0].length)}:null;
+}
+function qType(it){
+  const t=R.n.type,r=Math.random();
+  if(t==="stage")return it.pass===0?(r<.6?"en":"ko"):(r<.65?"blank":"ko");
+  if(t==="final")return r<.65?"ko":r<.9?"blank":"en";
+  return P(it.id).b>=3&&r<.2?"spell":r<.4?"ko":r<.75?"blank":"en";
+}
+function ask(){
+  clearTimeout(autoT);
+  if(!R.q.length)return finish();
+  const it=R.q[0],w=cur=byId[it.id];let qt=qType(it);if(qt==="blank"&&!blankParts(w))qt="ko";
+  R.qt=qt;done=false;t0=Date.now();
+  $("rail").style.width=R.got/R.need*100+"%";
+  $("combo").textContent=R.combo>=2?"🔥 "+R.combo+"콤보":"";$("combo").className="combo g"+(R.combo>=3?" hot":"");
+  $("cTag").textContent=R.n.num+(R.n.type==="stage"?" · "+(it.pass?"2차: 문맥":"1차: 뜻"):" · "+(R.got+1)+"/"+R.need);
+  $("cXp").textContent="+"+R.xp+" XP";
+  $("fb").className="fb";$("next").textContent="모르겠어요";
+  let a="",q="";const os=()=>shuffle([w,...distract(w,3)]);
+  if(qt==="en"){a="이 단어의 뜻은?";q=`<p class="q en">${esc(w.w)}${spk(w.w)}</p><p class="hint">${esc(w.pos)} [${esc(w.pr)}]</p>`;
+    $("answer").innerHTML=`<div class="opts">${os().map((o,i)=>`<button class="opt" type="button" data-id="${o.id}"><span class="n">${i+1}</span>${esc(o.m)}</button>`).join("")}</div>`}
+  else if(qt==="ko"){a="뜻에 맞는 영어 단어는?";q=`<p class="q ko">${esc(w.m)}</p><p class="hint">${esc(w.pos)}</p>`;
+    $("answer").innerHTML=`<div class="opts">${os().map((o,i)=>`<button class="opt en" type="button" data-id="${o.id}"><span class="n">${i+1}</span>${esc(o.w)}</button>`).join("")}</div>`}
+  else if(qt==="blank"){const b=blankParts(w);a="빈칸에 들어갈 단어는? (모양이 조금 바뀌었을 수 있어요)";q=`<p class="q sent">${esc(b.pre)}<span class="gap">&nbsp;</span>${esc(b.post)}</p><p class="hint">${esc(w.ko)}</p>`;
+    $("answer").innerHTML=`<div class="opts">${os().map((o,i)=>`<button class="opt en" type="button" data-id="${o.id}"><span class="n">${i+1}</span>${esc(o.w)}</button>`).join("")}</div>`}
+  else{a="뜻을 보고 철자를 쓰세요";q=`<p class="q ko">${esc(w.m)}</p><p class="hint">${w.w.length}글자 · ${esc(w.w[0])}로 시작 · [${esc(w.pr)}]</p>`;
+    $("answer").innerHTML=`<form class="type" id="spellForm"><input id="spellIn" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="철자 입력" class="en"><button class="btn" type="submit">확인</button></form>`;setTimeout(()=>$("spellIn")&&$("spellIn").focus(),30)}
+  $("ask").textContent=a;$("qwrap").innerHTML=q;
+}
+function grade(ok){
+  if(done)return;done=true;
+  const it=R.q.shift(),p=P(it.id);
+  if(!(it.id in R.first)){R.first[it.id]=ok;R.asked++;if(ok)R.firstOk++}
+  if(ok){
+    p.c++;p.b=Math.min(5,p.b+1);R.combo++;R.maxc=Math.max(R.maxc,R.combo);S.bestCombo=Math.max(S.bestCombo,R.combo);
+    let g=10+(Date.now()-t0<5000?5:0)+(R.combo>=10?15:R.combo>=5?8:R.combo>=3?4:0);R.xp+=g;S.xp+=g;
+    if(R.n.type==="stage"&&it.pass===0){it.pass=1;R.q.splice(Math.min(R.q.length,3+Math.floor(Math.random()*4)),0,it)}
+    R.got++;
+    tone(R.combo>=5?[784,988,1318]:[660,880],.09);
+    if(R.combo===3||R.combo===5||R.combo%10===0)popText("🔥 "+R.combo+"콤보!");
+  }else{
+    p.x++;p.b=1;R.combo=0;tone([220,165],.14,"sawtooth");
+    if(R.n.type!=="final")R.q.splice(Math.min(R.q.length,2+Math.floor(Math.random()*2)),0,it);
+    else R.got++;
+  }
+  if(!S.start)S.start=today();
+  $("rail").style.width=R.got/R.need*100+"%";$("cXp").textContent="+"+R.xp+" XP";
+  $("combo").textContent=R.combo>=2?"🔥 "+R.combo+"콤보":"";
+  save();
+  showFb(ok);
+}
+function showFb(ok,head){
+  const w=cur,fb=$("fb");
+  fb.className="fb on "+(ok?"good":"bad");
+  fb.innerHTML=`<h3 class="g">${head||(ok?["정답!","좋아요!","완벽해요!","나이스!"][Math.floor(Math.random()*4)]:"괜찮아요, 곧 다시 나와요")}</h3>
+   <div><span class="w en">${esc(w.w)}</span>${spk(w.w)}<span class="meta">${esc(w.pos)} [${esc(w.pr)}]</span> <b>${esc(w.m)}</b></div>
+   <p class="ex">${esc(w.ex)}</p><p class="tr">${esc(w.ko)}</p>`;
+  $("next").textContent="다음 ▶";
+  if(ok)autoT=setTimeout(ask,1500);
+}
+function choose(btn){
+  if(done)return;const ok=+btn.dataset.id===cur.id;
+  for(const b of document.querySelectorAll(".opt")){b.disabled=true;if(+b.dataset.id===cur.id)b.classList.add("right")}
+  if(!ok)btn.classList.add("wrong");grade(ok);
+}
+function nextBtn(){if(!done){grade(false);showFb(false,"정답은 이거예요. 곧 다시 나와요");return}ask()}
+function finish(){
+  const n=R.n,acc=R.asked?R.firstOk/R.asked:0,stars=acc>=.9?3:acc>=.75?2:1;
+  let bonus=n.type==="stage"?50:n.type==="final"?200:100;bonus+=stars*20;S.xp+=bonus;R.xp+=bonus;
+  const prev=S.nodes[n.k];
+  if(n.k)S.nodes[n.k]={stars:Math.max(stars,prev?prev.stars:0),acc:Math.max(acc,prev?prev.acc||0:0)};
+  save();show("vRes");confetti();tone([523,659,784,1047],.12);
+  const miss=Object.keys(R.first).filter(id=>!R.first[id]).map(id=>byId[id]);
+  const ni=nextIdx(),nx=NODES[ni];
+  const d=Math.min(dayNo(),2),left=NODES.filter(x=>x.day<=d&&!cleared(x.k));
+  const msg=n.type==="final"?`최종 점수 ${Math.round(acc*100)}점! ${acc>=.9?"토플 단어 300 정복 완료 👑":"틀린 단어를 오답 집중으로 한 번 더 보면 90점 넘어요"}`
+    :!left.length?"오늘 목표를 모두 달성했어요! 정말 잘했어요 🎉":`오늘 목표까지 ${left.length}칸 남았어요 · 약 ${left.reduce((s,x)=>s+x.min,0)}분`;
+  const rest=n.type==="boss"||n.type==="final"?`<div class="rest">⏸ 보스를 이겼으니 2~3분 쉬어 가세요. 물 한 잔 마시고 기지개! 쉬고 오면 더 잘 외워져요.</div>`:"";
+  $("resC").innerHTML=`<div class="stars">${[1,2,3].map(s=>`<span class="${stars>=s?"on":""}">★</span>`).join("")}</div>
+   <h2 class="g">${esc(n.num)} 클리어!</h2><p style="margin:0;color:var(--mute)">${esc(msg)}</p>
+   <div class="nums"><div><b>${Math.round(acc*100)}%</b><span>첫 시도 정답률</span></div><div><b>+${R.xp}</b><span>얻은 XP</span></div><div><b>${R.maxc}</b><span>최고 콤보</span></div></div>
+   ${miss.length?`<ul class="miss" style="list-style:none;padding:0"><li style="border:0;color:var(--mute);font-size:14px">헷갈린 단어 (다음에 더 자주 나와요)</li>${miss.map(w=>`<li><b class="en">${esc(w.w)}</b><span>${esc(w.m)}</span></li>`).join("")}</ul>`:`<p class="g" style="font-size:20px">하나도 안 틀렸어요! 퍼펙트 💯</p>`}
+   ${rest}
+   <div class="rbtns">${nx&&ni<NODES.length?`<button class="big g" type="button" data-node="${ni}">▶ ${esc(nx.num)}<small>바로 이어서</small></button>`:""}<button class="btn ghost" type="button" data-retry>다시 하기 (별 올리기)</button><button class="btn ghost" type="button" data-home>지도로</button></div>`;
+  R.last={n,i:R.i};
+}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.say){say(t.dataset.say);return}
+  if(t.classList.contains("opt")){choose(t);return}
+  if(t.dataset.node!==undefined){const i=+t.dataset.node;if(i<NODES.length)openNode(i);return}
+  if(t.hasAttribute("data-home")){clearTimeout(autoT);home();return}
+  if(t.hasAttribute("data-retry")){const l=R.last;l.n.type==="stage"?openNode(l.i):start(l.n,l.i);return}
+  switch(t.id){
+    case "go":{const ni=nextIdx();openNode(ni<NODES.length?ni:NODES.length-1);break}
+    case "next":clearTimeout(autoT);nextBtn();break;
+    case "tWrong":{const ids=W.filter(w=>P(w.id).x>0&&P(w.id).b<4).map(w=>w.id);if(!ids.length)break;start({type:"wrong",num:"오답 집중",ids:weakPick(ids,Math.min(20,ids.length))});break}
+    case "tFree":{const ids=W.filter(w=>P(w.id).c||P(w.id).x).map(w=>w.id);start({type:"free",num:"랜덤 연습",ids:ids.length>=8?ids:W.map(w=>w.id),n:20});break}
+    case "tSound":S.sound=!S.sound;save();home();break;
+    case "reset":$("confirm").classList.remove("hide");break;
+    case "resetNo":$("confirm").classList.add("hide");break;
+    case "resetYes":S={p:{},xp:0,nodes:{},start:"",sound:S.sound,bestCombo:0};save();$("confirm").classList.add("hide");home();break;
+  }
+});
+document.addEventListener("submit",e=>{if(e.target.id!=="spellForm")return;e.preventDefault();if(done){ask();return}
+  const v=$("spellIn").value.trim().toLowerCase();if(!v)return;$("spellIn").disabled=true;const ok=v===cur.w.toLowerCase();grade(ok);if(!ok)$("fb").querySelector("h3").textContent="정답 철자를 확인하세요"});
+$("find").addEventListener("input",table);
+document.addEventListener("keydown",e=>{
+  if($("vPlay").classList.contains("hide")||e.target.tagName==="INPUT")return;
+  if(/^[1-4]$/.test(e.key)){const b=document.querySelectorAll(".opt")[+e.key-1];if(b&&!done)choose(b)}
+  else if(e.key==="Enter"&&e.target.tagName!=="BUTTON"){e.preventDefault();clearTimeout(autoT);nextBtn()}
+});
+
+home();
+
+(async()=>{
+  try{
+    if(!window.claude||!window.claude.use)return;
+    claude.use("tts").then(t=>{tts=t}).catch(()=>{});
+    const d=await claude.use("db"),u=await claude.use("user");if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    docRef=d.collection("data/users/"+id).doc("progress2");
+    const snap=await docRef.get();const v=snap&&(typeof snap.data==="function"?snap.data():snap);
+    if(v&&v.s){const r=JSON.parse(v.s);if((r.xp||0)>=S.xp){S=Object.assign(S,r);try{localStorage.setItem("toefl300v2",JSON.stringify(S))}catch(e){}if(!$("vHome").classList.contains("hide"))home()}else save()}
+    else if(S.xp||Object.keys(S.p).length)save();
+    $("sync").textContent="· 내 계정에 저장 중";
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
